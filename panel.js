@@ -670,6 +670,10 @@ window.__ModuleLoader__.load({id:'dsh-eminence',factory(require){
       observer.observe(document.body,{childList:true,subtree:true,characterData:true,attributeFilter:['src']});
       return ()=>{observer.disconnect();for(const [node,title] of original)restore(node,title);};
     }
+    const mountOverdrive=(()=>{
+      /* CIRCUIT FLOW */
+      return installCircuitFlow;
+    })();
     /* SLIDER SILK */
     /* RESONANCE */
     function installLevels(mode){
@@ -677,8 +681,9 @@ window.__ModuleLoader__.load({id:'dsh-eminence',factory(require){
       // Keep tracking the host button even before the first menu open.
       const button='button[aria-haspopup="menu"]';
       const seat=button+' span, [data-ces-seat-levels]', host='[data-ces-part="host"]';
-      const selector=mode==='resonance'?host+', .ces-track[data-ces-part="track"]':host;
-      const resonators=new Map();
+      const mount=mode==='resonance'?installResonance:mode==='overdrive'?mountOverdrive:null;
+      const selector=mount?host+', .ces-track[data-ces-part="track"]':host;
+      const effects=new Map();
       const marker='data-eminence-level';
       const levels=new Map([
         ['minimal',0],['low',0],['低',0],['medium',1],['中',1],
@@ -701,7 +706,7 @@ window.__ModuleLoader__.load({id:'dsh-eminence',factory(require){
         };
         const attach=el=>{
           if(el.matches(host))markRow(el);
-          else if(el.isConnected&&!resonators.has(el))resonators.set(el,installResonance(el));
+          else if(el.isConnected&&!effects.has(el))effects.set(el,mount(el));
         };
         if(node.matches(selector))attach(node);
         node.querySelectorAll(selector).forEach(attach);
@@ -719,12 +724,12 @@ window.__ModuleLoader__.load({id:'dsh-eminence',factory(require){
           for(const node of record.removedNodes)if(node.nodeType===1&&node.matches(host))
             el.querySelector('span[class*="cellValue"]')?.removeAttribute(marker);
         }
-        for(const [el,dispose] of resonators)if(!el.isConnected){dispose();resonators.delete(el);}
+        for(const [el,dispose] of effects)if(!el.isConnected){dispose();effects.delete(el);}
       });
       observer.observe(document.body,{subtree:true,childList:true,characterData:true,attributeFilter:['data-ces-preview','data-ces-seat-levels','aria-haspopup']});
       return ()=>{
         observer.disconnect();
-        for(const dispose of resonators.values())dispose();
+        for(const dispose of effects.values())dispose();
         document.querySelectorAll('[data-eminence-effort]').forEach(el=>el.removeAttribute('data-eminence-effort'));
         document.querySelectorAll('['+marker+']').forEach(el=>el.removeAttribute(marker));};
     }

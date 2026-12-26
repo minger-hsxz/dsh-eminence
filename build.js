@@ -9,12 +9,14 @@ const whaleSkin=read('whale-skin.css').replace(/@(slime|demon)/g,(_,role)=>
 const silk=read('circuit-slider.css');
 const css={
   base:read('background.css').replace('@light',wallpaper('light')).replace('@dark',wallpaper('dark')),
+  overdrive:read('overdrive-slider.css'),
   resonance:silk+read('resonance.css'),
   silk,classic:read('classic-slider.css'),fish:whaleSkin
 };
 const panel=read('panel.js')
   .replace('/* APPEARANCE */',()=>read('appearance.js'))
   .replace('/* SLIDER SILK */',()=>read('slider-silk.js'))
+  .replace('/* CIRCUIT FLOW */',()=>read('circuit-flow.js'))
   .replace('/* RESONANCE */',()=>read('resonance.js'))
   .replace('/* MIGRATION */',()=>read('migration.js'))
   .replace('/* INTRO */',()=>read('intro.js'))
