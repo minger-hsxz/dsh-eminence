@@ -39,6 +39,7 @@ body .ces-track[data-eminence-power="1"] .ces-knob {
   box-shadow:0 0 0 1px var(--magic-node),0 0 4px #fff6,0 0 10px var(--magic-glow);
 }
 body .ces-track[data-eminence-power="2"] .ces-fill::before {opacity:.51}
+body .ces-track[data-eminence-power="3.5"] .ces-fill::before {opacity:.61}
 body .ces-track[data-eminence-power="3"] .ces-fill::before {opacity:.58}
 body .ces-slider-root :is(.ces-stars,.ces-energy,.ces-burst-plane){display:none}
 body .ces-slider-root .ces-tick {
@@ -72,6 +73,7 @@ body[data-ds-dark-theme] [data-eminence-level] {
 [data-eminence-level="0"]{--level-ink:#ffc3bb}
 [data-eminence-level="1"]{--level-ink:#ffa093}
 [data-eminence-level="2"]{--level-ink:#ff7883}
+[data-eminence-level="2.5"]{--level-ink:#ff667a}
 [data-eminence-level="3"]{--level-ink:#ff5471}
 
 /* Keep the original four-character label for the host's row lookup. */
@@ -113,7 +115,7 @@ body .ces-track .eminence-max-flash {
   body .ces-track .ces-visuals {
     clip-path:inset(0 calc(100% - var(--ces-fill-edge) - var(--eminence-pull,0) * (100% - 28px)) 0 0);
   }
-  body .ces-track:is([data-eminence-power="2"],[data-eminence-power="3"],[data-eminence-power="4"]) .eminence-flow,
+  body .ces-track:is([data-eminence-power="2"],[data-eminence-power="3"],[data-eminence-power="3.5"],[data-eminence-power="4"]) .eminence-flow,
   body .ces-track[data-eminence-power="4"] .eminence-max-flash {display:block}
   body .ces-track .ces-knob::after {
     transition:filter 65ms ease-out;

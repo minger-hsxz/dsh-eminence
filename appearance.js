@@ -2,11 +2,11 @@
   const skinKey='dsh-eminence.look.v1.';
   const choices={
     wallpaper:['auto','light','dark','plain','custom'],
-    effort:['silk','resonance','overdrive','classic','stock','custom'],
+    effort:['silk','resonance','classic','overdrive','stock','custom'],
     fish:['auto','slime','demon','stock']
   };
-  Object.assign(zh,{appearance:'外观自定义',wallpaper:'背景',effort:'推理条',fish:'余额挂件',auto:'跟随系统',light:'浅色背景',dark:'深色背景',plain:'无图片',silk:'新版 · 魔力丝线',classic:'旧版 · 魔力回路',stock:'插件原版',custom:'自定义图片',slime:'浅色 · 史莱姆大肥鱼',demon:'深色 · 恶魔大肥鱼',chooseImage:'上传图片',clearImage:'删除图片',skinHelp:'图片仅保存在本机浏览器。推理条建议用横向长图。',skinError:'无法保存，请检查本地存储空间或换一张 PNG、JPEG、WebP 图片。'});
-  Object.assign(en,{appearance:'Appearance',wallpaper:'Background',effort:'Reasoning slider',fish:'Balance widget',auto:'Follow system',light:'Light wallpaper',dark:'Dark wallpaper',plain:'No image',silk:'New · Magic silk',classic:'Classic · Magic circuits',stock:'Original plugin',custom:'Custom image',slime:'Light · Slime',demon:'Dark · Demon',chooseImage:'Upload image',clearImage:'Delete image',skinHelp:'Images stay in this browser. Use a wide image for the slider.',skinError:'Could not save. Check browser storage or try another PNG, JPEG or WebP.'});
+  Object.assign(zh,{appearance:'外观自定义',wallpaper:'背景',effort:'推理条',fish:'余额挂件',auto:'跟随系统',light:'浅色背景',dark:'深色背景',plain:'无图片',silk:'魔力丝线 · 基础',classic:'魔力回路 · 基础',stock:'插件原版',custom:'自定义图片',slime:'浅色 · 史莱姆大肥鱼',demon:'深色 · 恶魔大肥鱼',chooseImage:'上传图片',clearImage:'删除图片',skinHelp:'图片仅保存在本机浏览器。推理条建议用横向长图。',skinError:'无法保存，请检查本地存储空间或换一张 PNG、JPEG、WebP 图片。'});
+  Object.assign(en,{appearance:'Appearance',wallpaper:'Background',effort:'Reasoning slider',fish:'Balance widget',auto:'Follow system',light:'Light wallpaper',dark:'Dark wallpaper',plain:'No image',silk:'Magic silk · Base',classic:'Magic circuits · Base',stock:'Original plugin',custom:'Custom image',slime:'Light · Slime',demon:'Dark · Demon',chooseImage:'Upload image',clearImage:'Delete image',skinHelp:'Images stay in this browser. Use a wide image for the slider.',skinError:'Could not save. Check browser storage or try another PNG, JPEG or WebP.'});
   zh.resonance='魔力丝线 · 共振';
   en.resonance='Magic silk · Resonance';
   zh.overdrive='魔力回路 · 超频';
@@ -107,6 +107,6 @@
       error&&h('small',{role:'alert'},t('skinError')));
   }
   function Appearance({t}){
-    return h('details',null,h('summary',null,t('appearance')),
+    return h('article',null,h('h3',null,t('appearance')),
       ...Object.keys(choices).map(id=>h(LookRow,{id,t,key:id})),h('small',null,t('skinHelp')));
   }

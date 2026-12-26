@@ -46,6 +46,7 @@ body[data-ds-dark-theme] [data-eminence-level] {
 [data-eminence-level="0"]{--level-ink:#ffc3bb}
 [data-eminence-level="1"]{--level-ink:#ffa093}
 [data-eminence-level="2"]{--level-ink:#ff7883}
+[data-eminence-level="2.5"]{--level-ink:#ff667a}
 [data-eminence-level="3"]{--level-ink:#ff5471}
 
 /* Keep the original four-character label for the host's row lookup. */

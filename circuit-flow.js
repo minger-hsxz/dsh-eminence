@@ -31,6 +31,7 @@
     const settings={
       2:{speed:.06,spacing:134,tail:22,brightness:.52,weight:.72},
       3:{speed:.10,spacing:108,tail:32,brightness:.78,weight:.94},
+      3.5:{speed:.125,spacing:95,tail:38,brightness:.87,weight:1.04},
       4:{speed:.15,spacing:82,tail:44,brightness:.96,weight:1.14}
     };
     let distance=32,previous;
@@ -161,94 +162,6 @@
         }
       });
     }
-  }
-
-  // Observe the host's position without taking ownership of input or selection.
-  function watchDetents(track,knob,reduced,update){
-    const powers=new Map([['low',1],['低',1],['medium',2],['中',2],['high',3],['高',3],['max',4]]);
-    const readPower=()=>{
-      const name=(track.getAttribute('aria-valuetext')||'').trim().toLowerCase();
-      return name ? powers.get(name)||0 : null;
-    };
-    const motion=track.querySelector('.ces-knob-motion');
-    let flash,power=readPower();
-    let landed=power,direction=0;
-    track.setAttribute('data-eminence-power',power??0);
-
-    function impact(direction){
-      const enterMax=power===4;
-      const peak=enterMax?'brightness(1.4) drop-shadow(0 0 5px #fffc)'
-        :'brightness(1.22) drop-shadow(0 0 3px #fff9)';
-      // Hold against the stop for one beat. Keep the face and traces rigid.
-      const contact=`translateX(${direction}px)`;
-      flash=knob.animate?.([
-        {filter:'none',transform:'translateX(0)'},
-        {filter:peak,transform:contact,offset:.18},
-        {transform:contact,offset:.29},
-        {filter:'brightness(1.08)',transform:'translateX(0)',offset:.47},
-        {filter:'none',transform:'translateX(0)',offset:.73},
-        {filter:'none',transform:'translateX(0)'}
-      ],{duration:enterMax?260:180,easing:'linear'});
-    }
-
-    function sync(){
-      const next=readPower();
-      const steps=Number(track.getAttribute('aria-valuemax'));
-      const target=Number(track.getAttribute('aria-valuenow'));
-      // Auto uses a continuous 0–100 range. Never write to the host's
-      // transform or change which level a pointer release will commit.
-      const manual=steps>0&&steps<100&&target>=0&&target<=steps;
-      const enabled=!reduced.matches&&!document.hidden&&track.isConnected;
-      const position=motion?.style.transform?.match(/^translateX\(([\d.e+-]+)%\)$/);
-      const pct=position?Math.min(1,Math.max(0,Number(position[1])/100)):0;
-      let travel=null,pull=0;
-      if(enabled&&manual&&position){
-        travel=pct*steps;
-        // A periodic potential well: slow at the marks, fast between them.
-        // The slope stays positive, with zero offset at every half step.
-        const angle=2*Math.PI*travel;
-        pull=-.88*Math.sin(angle)/(2*Math.PI*Math.max(3,steps));
-      }
-      if(Math.abs(pull)>1e-7)track.style.setProperty('--eminence-pull',String(pull));
-      else track.style.removeProperty('--eminence-pull');
-
-      const changed=next!==power;
-      if(changed){
-        // The label is a preview. Wait for the actual knob, including on
-        // long jumps, and discard a preview reversed before contact.
-        direction=0;
-        if(power!==null&&next!==null&&next!==landed){
-          direction=Math.sign(target-(travel??target))||Math.sign(next-landed);
-        }
-        power=next;
-        if(!direction)landed=power;
-        track.setAttribute('data-eminence-power',power??0);
-        flash?.cancel();
-        flash=null;
-      }
-      if(!enabled&&flash){
-        flash.cancel();
-        flash=null;
-      }
-      const arrived=!!direction&&enabled&&(manual||!!power)
-        &&(travel===null||Math.abs(travel-target)<=.24);
-      if(arrived)impact(direction);
-      if(direction&&(arrived||!enabled||(!manual&&!power))){
-        direction=0;
-        landed=power;
-      }
-      update({power,changed,arrived,enabled,position:pct+pull,steps});
-    }
-    const levels=new MutationObserver(sync);
-    levels.observe(track,{attributeFilter:['aria-valuetext','aria-valuemax','aria-valuenow']});
-    if(motion)levels.observe(motion,{attributeFilter:['style']});
-    sync();
-    return {sync,dispose(){
-      levels.disconnect();
-      flash?.cancel();
-      track.removeAttribute('data-eminence-power');
-      track.style.removeProperty('--eminence-pull');
-    }};
   }
 
   function installCircuitFlow(track){

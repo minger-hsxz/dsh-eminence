@@ -30,10 +30,10 @@ assert.doesNotMatch(await tool.execute({view:'now'}),/伽马|伊普西龙|暂无
 assert.match(await tool.execute({view:'birthdays'}),/1\/10 暗影/);
 const pkg=JSON.parse(read('package.json'));
 assert.equal(pkg.name,'dsh-eminence');
-assert.equal(pkg.version,'0.1.1');
+assert.equal(pkg.version,'0.1.2');
 assert.equal(read('VERSION').trim(),pkg.version);
-assert.match(read('README.md'),/\[0\.1\.1\]\(VERSION\)/);
-assert.match(read('CHANGELOG.md'),/## \[0\.1\.1\]/);
+assert.match(read('README.md'),/\[0\.1\.2\]\(VERSION\)/);
+assert.match(read('CHANGELOG.md'),/## \[0\.1\.2\]/);
 assert.match(read('client.js'),/欢迎来到暗影庭院/);
 assert.match(read('client.js'),/ces-slider-root/);
 assert.match(read('client.js'),/庭院经费/);
@@ -205,7 +205,12 @@ console.log('PASS: calendar, 192 slots, leap day, midnight, host tool, package')
   const id=calls[0].sessionId;
   assert.equal(calls[1].sessionId,id);
   assert.deepEqual(calls[1].content,[{type:'text',text:'暗影在第七卷叫什么？'}]);
-  assert.match(loreSection.text({session:{id}}),/grep.*只读.*\n.*时间线.*\n.*行号/);
+  const guide=loreSection.text({session:{id}});
+  assert.match(guide,/glob、grep、read.*整个资料工作区.*只读/);
+  assert.match(guide,/根目录文件、所有子目录.*新增资料/);
+  for(const dir of ['角色设定卡','手游官网关系图','可视化','时间线'])assert(guide.includes(dir+'/'));
+  assert(!guide.includes('优先查 时间线'));
+  assert.equal(loreSection.text({agent:{session:{id}}}),guide);
   assert.equal(loreSection.text({session:{id:'session-normal'}}),'');
   assert.equal(loreSection.text({}),'');
   assert.equal(calls[2],id);
@@ -502,6 +507,20 @@ function chatWindow(initial){
 
 // Exercise the same animation that ships in client.js, at a fixed frame rate.
 {
+  const powerFor=Function(read('effort-levels.js')+'\nreturn effortPower')();
+  const at=(name,index,last)=>powerFor({getAttribute:k=>({
+    'aria-valuetext':name,'aria-valuenow':String(index),'aria-valuemax':String(last)
+  })[k]});
+  for(const name of ['Xhigh','X-High','extra_high','Extra High','极高','超高']){
+    assert.equal(at(name,3,4),3.5);
+    assert.equal(at(name,4,5),3.5);
+    assert.equal(at(name,3,3),4);
+  }
+  assert.equal(at('Off',0,5),0);
+  assert.equal(at('Auto',80,100),0);
+  assert.equal(at('Minimal',0,5),1);
+  assert.equal(at('Max',5,5),4);
+  for(let i=0;i<7;i++)assert(at('Custom '+i,i,6)>0);
   const css=read('overdrive-slider.css'),source=read('circuit-flow.js');
   assert(read('client.js').replaceAll('\r\n','\n').includes(source.replaceAll('\r\n','\n')));
   assert.match(css,/@media \(prefers-reduced-motion:no-preference\)/);
@@ -577,7 +596,7 @@ function chatWindow(initial){
   }
   const {circuitLines,circuitPoint,installCircuitFlow}=new Function('document','window','ResizeObserver',
     'requestAnimationFrame','cancelAnimationFrame','MutationObserver','matchMedia',
-    source+'\nreturn {circuitLines,circuitPoint,installCircuitFlow};')(
+    read('effort-levels.js')+'\n'+source+'\nreturn {circuitLines,circuitPoint,installCircuitFlow};')(
     document,{devicePixelRatio:1.5},Observer,fn=>frame=fn,()=>{frame=null;},LevelObserver,
     ()=>({get matches(){return reduced;}}));
 
@@ -664,6 +683,13 @@ function chatWindow(initial){
   }
   steps=4;select('High');reduced=true;layout(0);select('Max');assert(!frame);assert.equal(flashes.length,8);
   assert.equal(move(.3),.3);
+  labels.splice(4,0,'xhigh');steps=5;reduced=false;
+  select('High');layout(216);
+  const oldSparks=sparks;
+  select('Xhigh');assert.equal(power,3.5);assert(run(24000,350)>0);
+  assert.equal(sparks,oldSparks);
+  select('Max');run(24400,350);assert(sparks>oldSparks);
+  assert(css.includes('[data-eminence-power="3.5"]'));
   dispose();assert(removed===2&&!frame&&!resize&&!visibility&&!changed&&power===null);
   assert.equal(cancelled,flashes.length);
   console.log('PASS: graded flow, detents, directional impact, one flash per Max arrival, theme and teardown');
@@ -1003,6 +1029,11 @@ function chatWindow(initial){
   assert.equal(sparks,once);
   console.log('PASS: resonance density, reversal, one Max burst, visibility and reduced motion');
 
+  attrs.set('aria-valuetext','Xhigh');
+  attrs.set('aria-valuemax','4');attrs.set('aria-valuenow','3');
+  motion.style.transform='translateX(75%)';syncMotion();step();
+  assert.equal(Number(attrs.get('data-eminence-power')),3.5);
+  assert(step(400)>0);
   reduced.matches=true;
   change('silk');
   assert.deepEqual(canvases(),['silk']);
@@ -1014,6 +1045,7 @@ function chatWindow(initial){
   change('classic');
   assert(!attached.size&&!frames.size&&!variables.size);
   assert(styles[1].textContent.includes('.ces-tick'));
+  assert.equal(Number(attrs.get('data-eminence-power')),3.5);
   change('stock');
   assert.equal(styles[1].textContent,'');
   change('custom');

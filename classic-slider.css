@@ -37,6 +37,8 @@ body .ces-slider-root .ces-fill::after {
   opacity:1;animation:eminence-current 1.8s linear infinite;
 }
 @keyframes eminence-current {to{background-position:240px 0}}
+body .ces-slider-root .ces-track[data-eminence-power="3.5"] .ces-fill::after {animation-duration:1.35s}
+body .ces-slider-root .ces-track[data-eminence-power="4"] .ces-fill::after {animation-duration:1.1s}
 @media(prefers-reduced-motion:reduce){body .ces-slider-root .ces-fill::after{animation:none}}
 body .ces-slider-root :is(.ces-stars,.ces-energy,.ces-burst-plane){display:none}
 body .ces-slider-root .ces-tick {
@@ -60,6 +62,7 @@ body[data-ds-dark-theme] [data-eminence-level] {
 [data-eminence-level="0"]{--level-ink:#ffc3bb}
 [data-eminence-level="1"]{--level-ink:#ffa093}
 [data-eminence-level="2"]{--level-ink:#ff7883}
+[data-eminence-level="2.5"]{--level-ink:#ff667a}
 [data-eminence-level="3"]{--level-ink:#ff5471}
 
 /* Keep the original four-character label for the host's row lookup. */

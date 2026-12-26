@@ -16,6 +16,7 @@ const css={
 const panel=read('panel.js')
   .replace('/* APPEARANCE */',()=>read('appearance.js'))
   .replace('/* SLIDER SILK */',()=>read('slider-silk.js'))
+  .replace('/* EFFORT LEVELS */',()=>read('effort-levels.js'))
   .replace('/* CIRCUIT FLOW */',()=>read('circuit-flow.js'))
   .replace('/* RESONANCE */',()=>read('resonance.js'))
   .replace('/* MIGRATION */',()=>read('migration.js'))

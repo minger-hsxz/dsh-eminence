@@ -115,8 +115,13 @@ window.__ModuleLoader__.load({id:'dsh-eminence',factory(require){
   .shadow-room-v1 :is(button,input){font:inherit;color:inherit;background:var(--well);border:1px solid var(--line);padding:5px 10px;border-radius:8px;min-width:0;cursor:pointer}.shadow-room-v1 input{cursor:text;accent-color:var(--lilac)}
   .shadow-room-v1 :is(button:hover,[aria-pressed=true],button[type=submit]){background:#382d4a;color:var(--gold);border-color:#76628f}.shadow-room-v1 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
   .shadow-room-v1 .sr-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0}.shadow-room-v1 strong{flex:1;overflow-wrap:anywhere}.shadow-room-v1 small,.shadow-room-v1 label{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
-  .shadow-room-v1 header{padding:12px 18px 9px;border-bottom:1px solid var(--line);flex:none}.shadow-room-v1 header strong{font:700 25px SimSun,serif;letter-spacing:.08em;color:var(--gold)}.shadow-room-v1 header button[aria-pressed]{flex:1}.shadow-room-v1 header p{margin:5px 0;color:var(--gold);overflow-wrap:anywhere;max-height:12vh;overflow:auto}
+  .shadow-room-v1 header{padding:12px 18px 9px;border-bottom:1px solid var(--line);flex:none}.shadow-room-v1 header strong{font:700 25px SimSun,serif;letter-spacing:.08em;color:var(--gold)}.shadow-room-v1 header p{margin:5px 0;color:var(--gold);overflow-wrap:anywhere;max-height:12vh;overflow:auto}
   .shadow-room-v1 section{padding:12px 18px 18px;overflow:auto;min-height:0;scrollbar-width:thin}.shadow-room-v1 article,.shadow-room-v1 details{margin:0 0 8px;padding:10px 13px;background:var(--panel);border:1px solid var(--line);border-radius:13px}.shadow-room-v1 article .sr-row{padding:0}.shadow-room-v1 article em{font-style:normal;color:var(--lilac)}
+  .shadow-room-v1 header button[aria-pressed]{flex:1 0 auto;white-space:nowrap}
+  .shadow-room-v1 .sr-settings h3{margin:0 0 10px;color:var(--gold);font-size:14px}
+  .shadow-room-v1 .sr-settings article>label{display:flex;align-items:center;gap:7px;margin:9px 0}
+  .shadow-room-v1 .sr-settings input[type=checkbox]{margin:0;cursor:pointer}
+  .shadow-room-v1 .sr-settings small{line-height:1.6}
   .shadow-room-v1 .sr-track{position:relative;display:flex;height:7px;margin:9px 0 3px;border-radius:6px;background:var(--well)}.shadow-room-v1 .sr-track i{flex:1}.shadow-room-v1 .sr-track b{position:absolute;top:-3px;height:13px;width:2px;background:var(--gold);box-shadow:0 0 5px var(--gold)}
   .shadow-room-v1 time,.shadow-room-v1 summary{color:var(--gold);font-variant-numeric:tabular-nums}.shadow-room-v1 summary{cursor:pointer}.shadow-room-v1 .sr-birth{padding:10px 2px;border-bottom:1px solid var(--line)}.shadow-room-v1 .sr-birth button{font-size:12px;padding:3px 6px}.shadow-room-v1 .sr-birth strong{min-width:5em}.shadow-room-v1 [role=alert]{color:var(--gold)}
   `;
@@ -130,8 +135,8 @@ window.__ModuleLoader__.load({id:'dsh-eminence',factory(require){
     h('path',{d:'M21 2.8A14 14 0 1 0 29.5 21A12 12 0 0 1 21 2.8Z'}),
     h('path',{d:'M23 5L24.6 11.4 29 13 24.6 14.6 23 21 21.4 14.6 17 13 21.4 11.4Z'}));
   /* CHAT */
-  Object.assign(zh,{lore:'资料检索',library:'选择资料工作区',guide:'首次使用请下载并解压资料库，在 DSH 中将含有「时间线」的根目录打开为工作区。',loreDownload:'影实资料库 ↗',askLore:'输入影实相关问题',findLore:'新建会话检索',finding:'正在提交…',loreNotice:'仅提交本次问题。DSH 会在所选工作区检索，相关片段可能发送给当前模型。',failedLore:'无法发起检索，请检查工作区和 DSH 会话状态。'});
-  Object.assign(en,{lore:'Search lore',library:'Choose library workspace',guide:'Download and extract the repository, then open the folder containing 时间线 as a DSH workspace.',loreDownload:'Lore repository ↗',askLore:'Ask a lore question',findLore:'Search in new session',finding:'Submitting…',loreNotice:'This question only. DSH may send excerpts from the selected workspace to your model.',failedLore:'Search failed. Check the workspace and DSH session.'});
+  Object.assign(zh,{lore:'资料检索',library:'选择资料工作区',guide:'首次使用请下载并解压资料库，在 DSH 中将整个资料库根目录打开为工作区。',loreDownload:'影实资料库 ↗',askLore:'输入影实相关问题',findLore:'新建会话检索',finding:'正在提交…',loreNotice:'检索范围包括所选工作区的全部子目录。目录信息和相关片段可能发送给当前模型。',failedLore:'无法发起检索，请检查工作区和 DSH 会话状态。'});
+  Object.assign(en,{lore:'Search lore',library:'Choose library workspace',guide:'Download and extract the repository, then open the entire library root as a DSH workspace.',loreDownload:'Lore repository ↗',askLore:'Ask a lore question',findLore:'Search in new session',finding:'Submitting…',loreNotice:'Search covers the entire workspace. Folder names and matching excerpts may be sent to your model.',failedLore:'Search failed. Check the workspace and DSH session.'});
   zh.loreModelError='模型切换失败，问题未发送。请重新选择模型。';
   en.loreModelError='Model selection failed. Nothing was sent. Choose another model.';
   function Lore({ctx,t,done,route,pick,dialog}){
@@ -422,9 +427,10 @@ window.__ModuleLoader__.load({id:'dsh-eminence',factory(require){
       try{
         localStorage.setItem(whaleKey,enabled?'on':'off');
         document.body.toggleAttribute('data-eminence-whale',enabled);
-        setWhale(enabled);
-      }catch{warn('error');}
+        setWhale(enabled);setSettingError(false);
+      }catch{setSettingError(true);}
     }
+    const [settingError,setSettingError]=useState(false);
     const [intro,setIntro]=useState(introEnabled);
     const [loreRoute,pickLore]=useState('');
     const [target,openChat]=useState(null),popup=useRef(null);
@@ -510,24 +516,26 @@ window.__ModuleLoader__.load({id:'dsh-eminence',factory(require){
       debug&&h(DebugPage,{close:()=>setDebug(false)}),
       h('dialog',{ref:dialog,className:'shadow-room-v1','aria-label':t('title'),onKeyDown:e=>e.stopPropagation(),onClick:e=>{if(e.target!==dialog.current)return;const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close();}},
         h('header',null,row('header',h('strong',{style:{display:'inline-flex',alignItems:'center',gap:6}},moonMark(18),t('title')),h('small',null,t('clock')+' '+s.time),btn('×',()=>dialog.current.close(),{'aria-label':t('close')})),
-        row('tabs',...['calendar','now','lore'].map(k=>btn(t(k),()=>show(k),{key:k,'aria-pressed':tab===k})),btn(t('chat')+' ↗',launch,{style:{flex:1,whiteSpace:'nowrap'}})),
-        h('details',null,h('summary',null,t('migration')),
-          h('small',{style:{display:'block'}},t('privateHint')),
-          h('label',null,h('input',{type:'checkbox',checked:includeChats,onChange:e=>include(e.target.checked)}),t('withChats')),
-          h('input',{hidden:true,type:'file',accept:'.json,application/json',ref:fileInput,onChange:upload}),
-          row('backup',btn(t('download'),download),btn(t('upload'),()=>fileInput.current.click())),
-          notice&&h('small',{role:'status'},notice)),
-        h(Appearance,{t}),
-        h('details',null,h('summary',null,t('effects')),
-          h('label',null,h('input',{type:'checkbox',checked:intro,onChange:()=>{
-            try{localStorage.setItem(introKey,intro?'off':'on');setIntro(!intro);}catch{warn('error');}
-          }}),t('intro')),
-          h('label',null,h('input',{type:'checkbox',checked:whale,onChange:toggleWhale}),t('homeWhale')),
-          h('small',{style:{display:'block'}},t('moonHint'))),
+        row('tabs',...['calendar','now','lore','settings'].map(k=>btn(t(k),()=>show(k),{key:k,'aria-pressed':tab===k})),btn(t('chat')+' ↗',launch,{style:{flex:'1 0 auto',whiteSpace:'nowrap'}})),
         reminder?groups.map(g=>row('birthday'+g.days,
           h('strong',{role:'status'},'🎂 '+label(g)),
           btn(t(g.days?'ack':'wish'),()=>dismiss(g),{style:{background:'linear-gradient(115deg,#293e83,#61369c)',borderColor:'#9984ed',color:'#fff'}}))):
           tab==='calendar'&&next&&next.days>(state.lead?1:0)&&h('p',null,t('next')+' · '+next.name+'　'+next.days+t('days'))),
+        h('section',{className:'sr-settings',hidden:tab!=='settings','aria-label':t('settings')},
+          h(Appearance,{t}),
+          h('article',null,h('h3',null,t('effects')),
+            h('label',null,h('input',{type:'checkbox',checked:intro,onChange:()=>{
+              try{localStorage.setItem(introKey,intro?'off':'on');setIntro(!intro);setSettingError(false);}catch{setSettingError(true);}
+            }}),t('intro')),
+            h('label',null,h('input',{type:'checkbox',checked:whale,onChange:toggleWhale}),t('homeWhale')),
+            h('small',{style:{display:'block'}},t('moonHint'))),
+          settingError&&h('small',{role:'alert'},t('error')),
+          h('details',null,h('summary',null,t('migration')),
+            h('small',{style:{display:'block'}},t('privateHint')),
+            h('label',null,h('input',{type:'checkbox',checked:includeChats,onChange:e=>include(e.target.checked)}),t('withChats')),
+            h('input',{hidden:true,type:'file',accept:'.json,application/json',ref:fileInput,onChange:upload}),
+            row('backup',btn(t('download'),download),btn(t('upload'),()=>fileInput.current.click())),
+            notice&&h('small',{role:'status'},notice))),
         tab==='lore'&&h(Lore,{ctx,t,dialog,route:loreRoute,pick:pickLore,done:()=>{show('calendar');dialog.current?.close();}}),
         tab==='now'&&h('section',null,...s.activities.map(r=>h('article',{key:r.name},row(r.name,h('strong',null,r.name),h('em',null,r.label),h('small',null,r.range)),
           h('div',{className:'sr-track',title:t('track')},...data.timeline.grid[r.name].map((v,i)=>h('i',{key:i,title:i+':00 '+v,style:{background:color(v)}})),h('b',{style:{left:pos+'%'}})))),h('small',null,t('track')+' · 00:00 — 24:00')),
@@ -544,8 +552,8 @@ window.__ModuleLoader__.load({id:'dsh-eminence',factory(require){
       h(Chat,{key:revision,busyRef:chatBusy,state,commit,ctx,now,t,target,close:()=>{popup.current?.close();popup.current=null;openChat(null);}}));
   }
   /* BLOOD MOON */
-  Object.assign(zh,{intro:'启动时播放魔力回路',effects:'背景特效',homeWhale:'显示 DSH 首页像素鲸鱼',moonHint:'关闭后，点击深色首页空白处可触发红月。'});
-  Object.assign(en,{intro:'Play magic circuits on startup',effects:'Background effects',homeWhale:'Show the DSH home pixel whale',moonHint:'When off, click empty space on the dark home screen to show the red moon.'});
+  Object.assign(zh,{settings:'设置',intro:'启动时播放魔力回路',effects:'背景特效',homeWhale:'显示 DSH 首页像素鲸鱼',moonHint:'关闭后，点击深色首页空白处可触发红月。'});
+  Object.assign(en,{settings:'Settings',intro:'Play magic circuits on startup',effects:'Background effects',homeWhale:'Show the DSH home pixel whale',moonHint:'When off, click empty space on the dark home screen to show the red moon.'});
     function installFish(){
       const widget='.dshwv-root';
       // Match stock phrases from both legacy bubbles and the modular random renderer.
@@ -670,6 +678,14 @@ window.__ModuleLoader__.load({id:'dsh-eminence',factory(require){
       observer.observe(document.body,{childList:true,subtree:true,characterData:true,attributeFilter:['src']});
       return ()=>{observer.disconnect();for(const [node,title] of original)restore(node,title);};
     }
+    /* EFFORT LEVELS */
+    function installClassicPower(track){
+      const paint=()=>track.setAttribute('data-eminence-power',effortPower(track)??0);
+      const observer=new MutationObserver(paint);
+      observer.observe(track,{attributeFilter:['aria-valuetext','aria-valuenow','aria-valuemax']});
+      paint();
+      return ()=>{observer.disconnect();track.removeAttribute('data-eminence-power');};
+    }
     const mountOverdrive=(()=>{
       /* CIRCUIT FLOW */
       return installCircuitFlow;
@@ -681,17 +697,13 @@ window.__ModuleLoader__.load({id:'dsh-eminence',factory(require){
       // Keep tracking the host button even before the first menu open.
       const button='button[aria-haspopup="menu"]';
       const seat=button+' span, [data-ces-seat-levels]', host='[data-ces-part="host"]';
-      const mount=mode==='resonance'?installResonance:mode==='overdrive'?mountOverdrive:null;
+      const mount=mode==='resonance'?installResonance:mode==='overdrive'?mountOverdrive:mode==='classic'?installClassicPower:null;
       const selector=mount?host+', .ces-track[data-ces-part="track"]':host;
       const effects=new Map();
       const marker='data-eminence-level';
-      const levels=new Map([
-        ['minimal',0],['low',0],['低',0],['medium',1],['中',1],
-        ['high',2],['高',2],['extrahigh',3],['xhigh',3],['max',3],['极高',3],['超高',3]
-      ]);
       const paint=el=>{
         const label=(el.getAttribute('data-ces-preview')||el.textContent).toLowerCase().replace(/[\s_-]/g,'');
-        if(levels.has(label))el.setAttribute(marker,levels.get(label));
+        if(effortPowers.has(label))el.setAttribute(marker,effortPowers.get(label)-1);
         else el.removeAttribute(marker);
       };
       function scan(node){
