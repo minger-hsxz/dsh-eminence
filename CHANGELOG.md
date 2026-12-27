@@ -4,6 +4,11 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)。
 
+## [0.1.3] — 2026-12-27
+
+- 源码目录整理：图片放到 `assets/`，界面源码和样式放到 `src/`，推理条预览放到 `docs/`。
+- README 标题补上作品中文、日文和英文全名。
+
 ## [0.1.2] — 2026-12-26
 
 - 感谢 [@gregsieck43-cyber](https://github.com/gregsieck43-cyber) 的贡献（[#3](https://github.com/minger-hsxz/dsh-eminence/pull/3)、[#4](https://github.com/minger-hsxz/dsh-eminence/pull/4)）：推理条新增可选外观「魔力丝线 · 共振」和「魔力回路 · 超频」。共振会在刻度附近吸附，中高档部分丝线沿电路流动，抵达 Max 时丝线向旋钮收束。超频从 Low 的微亮开始，Medium 起电流沿线路移动，High 和 Max 逐档提速，抵达 Max 时边缘回路分叉闪亮一次。开启「减少动态效果」后，吸附和动画停用。源码目录里可用 `preview-resonance.html` 和 `preview-overdrive.html` 试拖。

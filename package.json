@@ -1,10 +1,10 @@
 {
   "name": "dsh-eminence",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "DeepSeek Harness 的影实主题插件（《想要成为影之实力者！》 / 陰の実力者になりたくて！ / The Eminence in Shadow）。提供开机动画、明暗主题适配、个人房间作息、生日提醒、全年龄单人对话，以及明暗两套聊天背景。",
   "type": "module",
   "main": "index.js",
-  "icon": "./icon.svg",
+  "icon": "./assets/icon.svg",
   "license": "MIT",
   "author": "minger-hsxz",
   "homepage": "https://github.com/minger-hsxz/dsh-eminence#readme",
@@ -38,7 +38,7 @@
     "./cordis.patch.yml": "./cordis.patch.yml",
     "./package.json": "./package.json",
     "./locale/*.json": "./locale/*.json",
-    "./icon": "./icon.svg"
+    "./icon": "./assets/icon.svg"
   },
   "files": [
     "index.js",
@@ -47,11 +47,11 @@
     "cards.json",
     "client.js",
     "locale",
-    "icon.svg",
-    "bg-light-v3.webp",
-    "bg-dark-v3.webp",
-    "whale-slime.webp",
-    "whale-demon.webp",
+    "assets/icon.svg",
+    "assets/bg-light-v3.webp",
+    "assets/bg-dark-v3.webp",
+    "assets/whale-slime.webp",
+    "assets/whale-demon.webp",
     "cordis.patch.yml",
     "README.md",
     "LICENSE",

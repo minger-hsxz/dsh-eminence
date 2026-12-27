@@ -1,17 +1,17 @@
-# 影实（《想要成为影之实力者》）主题插件
+# 影实（《想要成为影之实力者！》 / 陰の実力者になりたくて！ / The Eminence in Shadow）主题插件
 
-**版本:** [0.1.2](VERSION) · [更新日志](CHANGELOG.md)
+**版本:** [0.1.3](VERSION) · [更新日志](CHANGELOG.md)
 
 <p align="center">
-  <img src="icon.svg" alt="影实月签" width="64">
+  <img src="assets/icon.svg" alt="影实月签" width="64">
 </p>
 
 <p align="center">
-  <img src="bg-light-v3.webp" alt="浅色聊天背景 · 史莱姆装大肥鱼" width="640">
+  <img src="assets/bg-light-v3.webp" alt="浅色聊天背景 · 史莱姆装大肥鱼" width="640">
 </p>
 
 <p align="center">
-  <img src="bg-dark-v3.webp" alt="深色聊天背景 · 魔人化大肥鱼" width="640">
+  <img src="assets/bg-dark-v3.webp" alt="深色聊天背景 · 魔人化大肥鱼" width="640">
 </p>
 
 DeepSeek Harness（DSH）插件。打开界面后，会先播放魔力回路开机动画，右侧出现月签「影实」。月签可以拖到别处，靠近边缘时会贴边。聊天区会铺上明暗两套背景：浅色是史莱姆装大肥鱼抱着穿鲸鱼毛绒装的史莱姆，深色是魔人化大肥鱼。可以按北京时间查看七影此刻在做什么、翻生日表，并和 17 位内置角色或自建角色进行全年龄单人对话。
@@ -35,7 +35,7 @@ dsh plugin --profile desktop add github:minger-hsxz/dsh-eminence
 已经发布到 npm。刚发出去时，npm 搜索和部分插件目录可能还查不到，需要等一段时间。按包名直接安装不受影响：
 
 ```text
-dsh plugin --profile desktop add dsh-eminence@0.1.2
+dsh plugin --profile desktop add dsh-eminence@0.1.3
 ```
 
 仓库根目录已经带有构建好的 `client.js`，安装时不用再跑构建。
@@ -66,7 +66,7 @@ dsh plugin --profile desktop remove dsh-eminence
 
 ### 聊天背景
 
-- 浅色主题用 `bg-light-v3.webp`，深色主题用 `bg-dark-v3.webp`。图已经写进 `client.js`，安装后不用再放素材。默认跟随系统明暗；也可以在「影实 → 设置 → 外观自定义」里固定浅色、深色、关掉图片，或换成自己的图。
+- 浅色主题用 `assets/bg-light-v3.webp`，深色主题用 `assets/bg-dark-v3.webp`。图已经写进 `client.js`，安装后不用再放素材。默认跟随系统明暗；也可以在「影实 → 设置 → 外观自定义」里固定浅色、深色、关掉图片，或换成自己的图。
 - 打开界面时播放约三秒的魔力回路开机动画。浅色偏蓝，深色偏红，中央显示「潜伏于影」和「欢迎来到暗影庭院」。点击或按键可跳过。可在「影实 → 设置 → 背景特效」里关掉「启动时播放魔力回路」。系统开了「减少动态效果」时不会播放。
 - 侧栏字标换成月牙 SVG 和「影之实力者」。首页标题浅色显示「潜伏于影」，深色显示「狩猎阴影」。这些图标是手写 SVG。
 - 浅色界面沿用偏蓝的强调色。深色界面把输入区、链接和侧栏强调色改成偏红，和魔人化背景对齐。
@@ -114,7 +114,7 @@ dsh plugin --profile desktop remove dsh-eminence
 
 在「影实 → 设置 → 外观自定义 → 推理条」选择「魔力丝线 · 共振」，拖动时旋钮会在刻度附近吸附。中、高档的部分丝线沿电路流动。抵达 Max 时，丝线向旋钮收束，边缘的短回路分叉消散，只闪一次。开启「减少动态效果」后，吸附和动画都会停用。
 
-在源码目录打开[交互预览](preview-resonance.html)，可以试拖滑条、切换明暗或点击「演示 High → Max」。预览使用插件的绘制代码，不会写入 DSH 设置。
+在源码目录打开[交互预览](docs/preview-resonance.html)，可以试拖滑条、切换明暗或点击「演示 High → Max」。预览使用插件的绘制代码，不会写入 DSH 设置。
 
 ![魔力丝线 · 共振在深浅两种主题下的四档效果，Max 行展示抵达瞬间](docs/resonance.png)
 
@@ -124,7 +124,7 @@ dsh plugin --profile desktop remove dsh-eminence
 
 ![深色与浅色下的魔力回路 · 超频，Max 一行展示抵达瞬间](docs/overdrive.png)
 
-在源码目录打开[交互预览](preview-overdrive.html)，可试拖、用方向键换档或点击「演示 High → Max」。预览不会修改 DSH 设置。
+在源码目录打开[交互预览](docs/preview-overdrive.html)，可试拖、用方向键换档或点击「演示 High → Max」。预览不会修改 DSH 设置。
 
 ### 外观自定义
 
@@ -161,16 +161,10 @@ dsh plugin --profile desktop remove dsh-eminence
 |------|------|
 | `index.js` | 宿主侧：工具、命令、角色回复 |
 | `client.js` | 浏览器侧界面，由 `build.js` 生成 |
-| `core.js` / `panel.js` / `chat.js` / `migration.js` | 作息、面板、对话和数据迁移源码 |
-| `background.css` / `intro.js` / `blood-moon.js` | 聊天背景、开机动画、字标样式和深色红月 |
-| `appearance.js` / `slider-silk.js` | 外观自定义，以及新版推理条的魔力丝线 |
-| `effort-levels.js` | 推理条档位识别，以及共振、超频共用的吸附与落位动效 |
-| `resonance.js` / `resonance.css` | 魔力丝线 · 共振的丝线引导和 Max 动效 |
-| `circuit-slider.css` / `classic-slider.css` / `whale-skin.css` | 新版丝线、旧版回路和余额挂件的联动皮肤 |
-| `circuit-flow.js` / `overdrive-slider.css` | 魔力回路 · 超频的电流与落位动效 |
-| `bg-light-v3.webp` / `bg-dark-v3.webp` | 浅色、深色聊天背景原图 |
-| `whale-slime.webp` / `whale-demon.webp` | 余额挂件浅色、深色换装原图 |
-| `icon.svg` | 月签和插件列表用的 SVG 图标 |
+| `core.js` | 作息、校验和聊天存储 |
+| `src/` | 面板、对话、外观、推理条和背景等界面源码 |
+| `assets/` | 聊天背景、余额挂件换装图和插件图标 |
+| `docs/` | 推理条截图和交互预览 |
 | `data.json` | 生日与个人房间作息 |
 | `cards/` / `cards.json` | 通用规则和 17 张角色卡 |
 | `locale/` | 界面文案 |

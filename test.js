@@ -30,10 +30,10 @@ assert.doesNotMatch(await tool.execute({view:'now'}),/伽马|伊普西龙|暂无
 assert.match(await tool.execute({view:'birthdays'}),/1\/10 暗影/);
 const pkg=JSON.parse(read('package.json'));
 assert.equal(pkg.name,'dsh-eminence');
-assert.equal(pkg.version,'0.1.2');
+assert.equal(pkg.version,'0.1.3');
 assert.equal(read('VERSION').trim(),pkg.version);
-assert.match(read('README.md'),/\[0\.1\.2\]\(VERSION\)/);
-assert.match(read('CHANGELOG.md'),/## \[0\.1\.2\]/);
+assert.match(read('README.md'),/\[0\.1\.3\]\(VERSION\)/);
+assert.match(read('CHANGELOG.md'),/## \[0\.1\.3\]/);
 assert.match(read('client.js'),/欢迎来到暗影庭院/);
 assert.match(read('client.js'),/ces-slider-root/);
 assert.match(read('client.js'),/庭院经费/);
@@ -48,9 +48,9 @@ assert.match(read('client.js'),/canvas\[data-home-whale\]/);
 assert.match(read('client.js'),/localStorage\.getItem\(whaleKey\)==='on'/);
 assert.match(read('client.js'),/eminence-moon/);
 assert.match(read('client.js'),/潜伏于影/);
-assert.match(read('background.css'),/body:not\(\[data-eminence-whale\]\) canvas\[data-home-whale\]/);
-assert.equal(read('blood-moon.js').includes("localStorage.getItem(whaleKey)==='on'"),true);
-assert.doesNotMatch(read('client.js')+read('panel.js')+read('cordis.patch.yml')+read('package.json'),/@local\/shadow-room|dsh-shadow-room/);
+assert.match(read('src/background.css'),/body:not\(\[data-eminence-whale\]\) canvas\[data-home-whale\]/);
+assert.equal(read('src/blood-moon.js').includes("localStorage.getItem(whaleKey)==='on'"),true);
+assert.doesNotMatch(read('client.js')+read('src/panel.js')+read('cordis.patch.yml')+read('package.json'),/@local\/shadow-room|dsh-shadow-room/);
 assert.equal(d.birthdays.find(r=>r.name==='伊奥塔').profile_ref,undefined);
 for(const file of pkg.files.filter(f=>!f.includes('*')&&!['locale'].includes(f)))assert(read(file));
 assert.equal(JSON.parse(read('locale/zh.json')).meta.title,'《想要成为影之实力者》主题插件');
@@ -268,7 +268,7 @@ console.log('PASS: calendar, 192 slots, leap day, midnight, host tool, package')
     const groups=lead=>pendingBirthdays(today,lead,readSeen());
     assert.deepEqual(groups(false).map(g=>g.names),[['A']]);
     const [a,b]=groups(true);
-    const panel=read('panel.js');
+    const panel=read('src/panel.js');
     const handler=panel.slice(panel.indexOf('    function dismiss(group)'),panel.indexOf('    const btn=',panel.indexOf('    function dismiss(group)')));
     let seen=readSeen(),bursts=0;
     const click=group=>new Function('s','seen','readSeen','mark','localStorage','seenKey','dialog','birthdayBurst',
@@ -507,7 +507,7 @@ function chatWindow(initial){
 
 // Exercise the same animation that ships in client.js, at a fixed frame rate.
 {
-  const powerFor=Function(read('effort-levels.js')+'\nreturn effortPower')();
+  const powerFor=Function(read('src/effort-levels.js')+'\nreturn effortPower')();
   const at=(name,index,last)=>powerFor({getAttribute:k=>({
     'aria-valuetext':name,'aria-valuenow':String(index),'aria-valuemax':String(last)
   })[k]});
@@ -521,7 +521,7 @@ function chatWindow(initial){
   assert.equal(at('Minimal',0,5),1);
   assert.equal(at('Max',5,5),4);
   for(let i=0;i<7;i++)assert(at('Custom '+i,i,6)>0);
-  const css=read('overdrive-slider.css'),source=read('circuit-flow.js');
+  const css=read('src/overdrive-slider.css'),source=read('src/circuit-flow.js');
   assert(read('client.js').replaceAll('\r\n','\n').includes(source.replaceAll('\r\n','\n')));
   assert.match(css,/@media \(prefers-reduced-motion:no-preference\)/);
   assert.match(css,/\.ces-track:active \.ces-knob/);
@@ -596,7 +596,7 @@ function chatWindow(initial){
   }
   const {circuitLines,circuitPoint,installCircuitFlow}=new Function('document','window','ResizeObserver',
     'requestAnimationFrame','cancelAnimationFrame','MutationObserver','matchMedia',
-    read('effort-levels.js')+'\n'+source+'\nreturn {circuitLines,circuitPoint,installCircuitFlow};')(
+    read('src/effort-levels.js')+'\n'+source+'\nreturn {circuitLines,circuitPoint,installCircuitFlow};')(
     document,{devicePixelRatio:1.5},Observer,fn=>frame=fn,()=>{frame=null;},LevelObserver,
     ()=>({get matches(){return reduced;}}));
 
@@ -705,7 +705,7 @@ function chatWindow(initial){
   const reduced={matches:false,addEventListener(){},removeEventListener(){}};
   class Observer{constructor(fn){observer=fn;}observe(){}disconnect(){}}
   const install=new Function('document','window','matchMedia','MutationObserver','setTimeout','clearTimeout',
-    read('blood-moon.js')+'\nreturn installBloodMoon;')(
+    read('src/blood-moon.js')+'\nreturn installBloodMoon;')(
       document,{getSelection:()=>null},()=>reduced,Observer,fn=>{callback=fn;},()=>{callback=null;});
   const dispose=install();
   assert(moon.hidden&&!callback);
@@ -737,7 +737,7 @@ function chatWindow(initial){
   assert.ok(retry.value.result.text.startsWith(chatPrefix(payload)));
   assert.ok(retry.value.result.text.endsWith('ping'));
 
-  const source=read('panel.js');
+  const source=read('src/panel.js');
   const hook=new Function('useRef','useState','useEffect','window','localStorage',
     source.slice(source.indexOf('function useMoonPosition'),source.indexOf('function DebugPage'))+';return useMoonPosition()');
   const storage=new Map();
@@ -788,7 +788,7 @@ function chatWindow(initial){
 }
 
 {
-  const src=read('panel.js');
+  const src=read('src/panel.js');
   const h=(tag,props,...children)=>({tag,props,children});
   const render=new Function('h','useState','useEffect','useRef','document',
     src.slice(src.indexOf('  function lineSize'),src.indexOf('  function DebugPage'))+
@@ -820,7 +820,7 @@ function chatWindow(initial){
   const active=new Set();
   const start=name=>()=>{active.add(name);return ()=>active.delete(name);};
   const install=Function('window','document','localStorage','installFish','installSilk','installLevels','zh','en',
-    read('appearance.js').replace('/* WALLPAPER */','{resonance:"resonance",classic:"classic",silk:"silk",fish:"fish"}')+';return installAppearance'
+    read('src/appearance.js').replace('/* WALLPAPER */','{resonance:"resonance",classic:"classic",silk:"silk",fish:"fish"}')+';return installAppearance'
   )(window,document,{getItem:k=>store.get(k)},start('fish'),start('silk'),start('levels'),{},{});
   function change(id,mode,image){
     const key='dsh-eminence.look.v1.'+id;
