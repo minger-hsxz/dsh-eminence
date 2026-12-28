@@ -1,6 +1,6 @@
-# 影实（《想要成为影之实力者！》 / 陰の実力者になりたくて！ / The Eminence in Shadow）主题插件
+# 影实 DSH 插件
 
-**版本:** [0.1.4](VERSION) · [更新日志](CHANGELOG.md)
+**版本:** [0.1.5](VERSION) · [更新日志](CHANGELOG.md)
 
 <p align="center">
   <img src="assets/icon.svg" alt="影实月签" width="64">
@@ -14,7 +14,7 @@
   <img src="assets/bg-dark-v3.webp" alt="深色聊天背景 · 魔人化大肥鱼" width="640">
 </p>
 
-DeepSeek Harness（DSH）插件。打开界面后，会先播放魔力回路开机动画，右侧出现月签「影实」。月签可以拖到别处，靠近边缘时会贴边。聊天区会铺上明暗两套背景：浅色是史莱姆装大肥鱼抱着穿鲸鱼毛绒装的史莱姆，深色是魔人化大肥鱼。可以按北京时间查看七影此刻在做什么、翻生日表，并和 17 位内置角色或自建角色进行全年龄单人对话。
+影实（《想要成为影之实力者！》 / 陰の実力者になりたくて！ / The Eminence in Shadow）主题插件，适用于 DeepSeek Harness（DSH）。打开界面后，会先播放魔力回路开机动画，右侧出现月签「影实」。月签可以拖到别处，靠近边缘时会贴边。聊天区会铺上明暗两套背景：浅色是史莱姆装大肥鱼抱着穿鲸鱼毛绒装的史莱姆，深色是魔人化大肥鱼。可以按北京时间查看七影此刻在做什么、翻生日表，并和 17 位内置角色或自建角色进行全年龄单人对话。
 
 非官方粉丝插件，与原作官方无关。含剧透。轻小说口径以文库版为准。背景图是粉丝向重绘。
 
@@ -35,7 +35,7 @@ dsh plugin --profile desktop add github:minger-hsxz/dsh-eminence
 已经发布到 npm。刚发出去时，npm 搜索和部分插件目录可能还查不到，需要等一段时间。按包名直接安装不受影响：
 
 ```text
-dsh plugin --profile desktop add dsh-eminence@0.1.4
+dsh plugin --profile desktop add dsh-eminence@0.1.5
 ```
 
 仓库根目录已经带有构建好的 `client.js`，安装时不用再跑构建。

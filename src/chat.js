@@ -32,6 +32,8 @@
     return {...(sameThread(p,fresh)&&!p.unreadable?p:{}),...fresh,
       text:p.text,draftThread:p.draftThread,loreWorkspace:p.loreWorkspace};
   }
+  Object.assign(zh,{privacy:'正在池子里休息。要打扰她吗？',visit:'打个招呼',leave:'稍后再来'});
+  Object.assign(en,{privacy:' is relaxing in the pool. Interrupt her?',visit:'Say hello',leave:'Come back later'});
   function Chat({busyRef,state,commit,ctx,now,t,target,close}){
     const names=[...new Set([...data.names,...state.profiles.map(p=>p.name)])];
     const [people,setPeople]=useState(()=>readChats(names)),[route,pick]=useState('');
@@ -134,7 +136,7 @@
       const text=p.text?.trim();
       if(invalid||!text||busy.current||p.pending||p.moving||draft!==null||!checkThread())return;
       const live=scene(data,name,{...p,dates});
-      if(live.ask||live.key!==s.key){update({error:live.ask?t('wake'):t('change')});return;}
+      if(live.ask||live.key!==s.key){update({error:live.ask?t(live.privateTime?'privacy':'wake'):t('change')});return;}
       if(p.draftThread&&!sameThread(p.draftThread,p)){
         if(!owner.confirm(t('confirmDraft'))||!checkThread())return;
       }
@@ -224,10 +226,10 @@
       p.moveError&&h('small',{role:'alert'},p.moveError),
       p.sessionId&&h('small',null,t('native')),
       !!p.archives?.length&&h('details',{key:name+(p.sessionId||'')},h('summary',null,t('past')+' · '+p.archives.length),p.archives.map((c,i)=>button((c.history[0]?.[0]||c.sessionId||t('past')).slice(0,26)+' · '+c.history.length,()=>changeThread(i),{key:c.sessionId||i,disabled:p.pending||p.moving||!!p.unsaved||!!p.text}))),
-      s.ask?h('article',{role:'alert'},h('em',{style:{display:'inline-flex',alignItems:'center',gap:4}},moonMark(12),s.label),h('p',null,name+t('wake')),h('div',{className:'sr-row'},
-        birthdayButton,button(t('no'),()=>go('')),button(t('yes'),()=>{update({wake:s.key,error:''});setDraft(null);}),p.manual&&button(t('restore'),()=>update({manual:'',wake:null,error:''})))):
+      s.ask?h('article',{role:'alert'},h('em',{style:{display:'inline-flex',alignItems:'center',gap:4}},moonMark(12),s.label),s.detail&&h('p',null,s.detail),h('p',null,name+t(s.privateTime?'privacy':'wake')),h('div',{className:'sr-row'},
+        birthdayButton,button(t(s.privateTime?'leave':'no'),()=>go('')),button(t(s.privateTime?'visit':'yes'),()=>{update({wake:s.key,error:''});setDraft(null);}),p.manual&&button(t('restore'),()=>update({manual:'',wake:null,error:''})))):
       h('div',null,
-        draft===null?h('div',{className:'sr-row'},h('em',null,(p.manual?t('custom')+' · ':'')+(status(s)||t('awake'))),button(t('change'),()=>setDraft(p.manual||s.label),{disabled:p.pending}),
+        draft===null?h('div',{className:'sr-row'},h('em',null,(p.manual?t('custom')+' · ':'')+(status(s)||t('awake'))),s.detail&&h('small',null,(s.tired?'入睡时：':'')+s.detail),button(t('change'),()=>setDraft(p.manual||s.label),{disabled:p.pending}),
           birthdayButton,(p.manual||p.wake)&&button(t('restore'),()=>update({manual:'',wake:null,error:''}),{disabled:p.pending})):
         h('div',{className:'sr-row'},h('input',{value:draft,maxLength:60,'aria-label':t('activity'),placeholder:t('activity'),onChange:e=>setDraft(e.target.value)}),button(t('save'),()=>{update({manual:draft.trim(),wake:null,error:''});setDraft(null);},{disabled:!draft.trim()}),button(t('cancel'),()=>setDraft(null))),
         h('div',{className:'sr-dialogue',ref:log,role:'log'},history.flat().map((v,i)=>h('p',{key:i},h('small',null,i%2?name:t('you')),v)),p.pending&&h('p',null,p.text)),

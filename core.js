@@ -106,8 +106,10 @@ export function scene(data,name,state={},now=Date.now()){
   const label=manual||activity?.label||'';
   const key=JSON.stringify([s.time.slice(0,10),name,manual,activity?.range,label]);
   const sleeping=/睡觉|睡眠|午睡|入睡|熟睡|睡着|小睡|补觉|打盹|^睡$/.test(label)&&!/(没睡|不睡|睡醒|睡不着|起床)/.test(label);
+  const privateTime=!manual&&activity?.name==='泽塔'&&label==='休息（泡池）';
+  const detail=manual?'':data.timeline.details?.[activity?.name]?.[label]||'';
   const tired=sleeping&&state.wake===key;
-  return {birthday,key,time:s.time,label,range:manual?'':activity?.range,tired,ask:sleeping&&!tired};
+  return {birthday,key,time:s.time,label,range:manual?'':activity?.range,tired,detail,privateTime,ask:(sleeping||privateTime)&&state.wake!==key};
 }
 
 export function room(data, now = Date.now(), custom = []) {
