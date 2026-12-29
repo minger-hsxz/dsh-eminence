@@ -30,10 +30,10 @@ assert.doesNotMatch(await tool.execute({view:'now'}),/伽马|伊普西龙|暂无
 assert.match(await tool.execute({view:'birthdays'}),/1\/10 暗影/);
 const pkg=JSON.parse(read('package.json'));
 assert.equal(pkg.name,'dsh-eminence');
-assert.equal(pkg.version,'0.1.5');
+assert.equal(pkg.version,'0.1.6');
 assert.equal(read('VERSION').trim(),pkg.version);
-assert.match(read('README.md'),/\[0\.1\.5\]\(VERSION\)/);
-assert.match(read('CHANGELOG.md'),/## \[0\.1\.5\]/);
+assert.match(read('README.md'),/\[0\.1\.6\]\(VERSION\)/);
+assert.match(read('CHANGELOG.md'),/## \[0\.1\.6\]/);
 assert.match(read('client.js'),/欢迎来到暗影庭院/);
 assert.match(read('client.js'),/ces-slider-root/);
 assert.match(read('client.js'),/庭院经费/);
@@ -216,7 +216,10 @@ console.log('PASS: calendar, 192 slots, leap day, midnight, host tool, package')
   const guide=loreSection.text({session:{id}});
   assert.match(guide,/glob、grep、read.*整个资料工作区.*只读/);
   assert.match(guide,/根目录文件、所有子目录.*新增资料/);
-  for(const dir of ['角色设定卡','手游官网关系图','可视化','时间线'])assert(guide.includes(dir+'/'));
+  for(const dir of ['角色设定卡','手游官网关系图','可视化','时间线','二创图库'])assert(guide.includes(dir+'/'));
+  assert(guide.includes('profiles_no_art.json'));
+  assert(guide.includes('外典'));
+  assert(guide.includes('3D模型/items.js'));
   assert(!guide.includes('优先查 时间线'));
   assert.equal(loreSection.text({agent:{session:{id}}}),guide);
   assert.equal(loreSection.text({session:{id:'session-normal'}}),'');

@@ -1,6 +1,6 @@
 # 影实 DSH 插件
 
-**版本:** [0.1.5](VERSION) · [更新日志](CHANGELOG.md)
+**版本:** [0.1.6](VERSION) · [更新日志](CHANGELOG.md)
 
 <p align="center">
   <img src="assets/icon.svg" alt="影实月签" width="64">
@@ -35,7 +35,7 @@ dsh plugin --profile desktop add github:minger-hsxz/dsh-eminence
 已经发布到 npm。刚发出去时，npm 搜索和部分插件目录可能还查不到，需要等一段时间。按包名直接安装不受影响：
 
 ```text
-dsh plugin --profile desktop add dsh-eminence@0.1.5
+dsh plugin --profile desktop add dsh-eminence@0.1.6
 ```
 
 仓库根目录已经带有构建好的 `client.js`，安装时不用再跑构建。
@@ -100,7 +100,7 @@ dsh plugin --profile desktop remove dsh-eminence
 
 1. 从影实资料的[仓库](https://github.com/minger-hsxz/shadow-garden-pages)下载 ZIP 并解压，在 DSH 中把解压后的资料库根目录打开为工作区。更新资料时替换本地文件即可。
 2. 点击「影实 → 资料检索」，选择该工作区和模型，输入问题，例如“暗影在第七卷伪装成的精灵叫什么名字？”默认使用新会话默认模型，也可指定服务商和模型。检索选模与「找人聊天」相互独立，刷新页面后恢复默认。切换失败时不会发送问题。
-3. 点击「新建会话检索」，在 DSH 会话里查看答案和出处。用户消息只显示输入的问题。插件通过系统上下文提供常见目录说明和查阅规则，引导模型先查看实际目录，再从根目录递归检索，包括人物关系、阵营、地图和新增资料，同一检索会话的追问沿用这些规则，普通会话不受影响。
+3. 点击「新建会话检索」，在 DSH 会话里查看答案和出处。用户消息只显示输入的问题。插件通过系统上下文提供常见目录说明和查阅规则，引导模型先查看实际目录，再从根目录递归检索，包括人物关系、阵营、地图、物品图鉴、外典时间线和新增资料，同一检索会话的追问沿用这些规则，普通会话不受影响。
 
 检索依赖 DSH 的文件工具和模型判断，命中片段可能发送给当前模型。建议使用独立的资料工作区，核对回答给出的原文。
 
