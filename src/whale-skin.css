@@ -50,6 +50,7 @@ body:has(.dshwv-root img.dshwv-img:is([src="/dsh-whale/image.png"],[src^="/dsh-w
 }
 .dshwv-text [data-eminence-line="short"] {font-size:min(14cqw,40cqh) !important}
 .dshwv-text [data-eminence-line="long"] {font-size:min(9cqw,23cqh) !important}
+.dshwv-text [data-eminence-line="xlong"] {font-size:min(8cqw,19cqh) !important}
 
 @keyframes eminence-rice-flow {
   to {background-position:-200% 50%}

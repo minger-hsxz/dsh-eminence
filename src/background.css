@@ -60,6 +60,12 @@ body[data-ds-dark-theme] {
 }
 .eminence-hero { font-size:26px; gap:10px; letter-spacing:.1em }
 .eminence-hero small { font-size:11px; align-self:flex-start; border-radius:10px; padding:0 6px }
+:is(.eminence-wordmark,.eminence-hero)[lang="en"] { font-family:Georgia,"Times New Roman",serif }
+:is(.eminence-wordmark,.eminence-hero)[lang="ja"],:is(.eminence-wordmark,.eminence-hero)[lang="ja"] small { font-family:"Noto Serif JP","Yu Mincho","Hiragino Mincho ProN",serif }
+.eminence-hero[lang="en"] { font-size:min(24px,5vw); letter-spacing:.03em }
+.eminence-hero[lang="en"] small { letter-spacing:.04em }
+.eminence-hero[lang="ja"] small { letter-spacing:.02em }
+@media (max-width:560px) { .eminence-hero:is([lang="en"],[lang="ja"]) small { display:none } }
 .eminence-night,body[data-ds-dark-theme] .eminence-day { display:none }
 body[data-ds-dark-theme] .eminence-night { display:inline }
 

@@ -55,9 +55,20 @@ button[role="menuitem"]:has(> [data-ces-part="host"]) [data-eminence-effort] {
   visibility:hidden;
 }
 button[role="menuitem"]:has(> [data-ces-part="host"]) [data-eminence-effort]::after {
-  content:"魔力等级";
+  content:var(--eminence-effort,"魔力等级");
   position:absolute;
   inset:0;
   visibility:visible;
   white-space:nowrap;
+}
+/* Translated labels differ in length, so they take their own width. */
+button[role="menuitem"]:has(> [data-ces-part="host"]) [data-eminence-effort="fit"] {
+  font-size:0 !important;
+}
+button[role="menuitem"]:has(> [data-ces-part="host"]) [data-eminence-effort="fit"]::after {
+  display:inline-block;
+  vertical-align:top;
+  position:static;
+  font-size:var(--eminence-effort-size,14px);
+  line-height:var(--eminence-effort-line,normal);
 }

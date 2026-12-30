@@ -30,10 +30,10 @@ assert.doesNotMatch(await tool.execute({view:'now'}),/伽马|伊普西龙|暂无
 assert.match(await tool.execute({view:'birthdays'}),/1\/10 暗影/);
 const pkg=JSON.parse(read('package.json'));
 assert.equal(pkg.name,'dsh-eminence');
-assert.equal(pkg.version,'0.1.6');
+assert.equal(pkg.version,'0.1.8');
 assert.equal(read('VERSION').trim(),pkg.version);
-assert.match(read('README.md'),/\[0\.1\.6\]\(VERSION\)/);
-assert.match(read('CHANGELOG.md'),/## \[0\.1\.6\]/);
+assert.match(read('README.md'),/\[0\.1\.8\]\(VERSION\)/);
+assert.match(read('CHANGELOG.md'),/## \[0\.1\.8\]/);
 assert.match(read('client.js'),/欢迎来到暗影庭院/);
 assert.match(read('client.js'),/ces-slider-root/);
 assert.match(read('client.js'),/庭院经费/);
@@ -113,6 +113,13 @@ for(const m of request.messages.filter(m=>m.role==='assistant'))assert.equal(m.s
 for(const card of cards.slice(1)){
   await reply(ctx,agent,{name:card.name,text:'你好',manual:'喝茶'},null,at(12));
   assert(request.system.includes(card.prompt));
+}
+const supportedForms='希德·卡盖诺 阿尔法 贝塔 伽马 德尔塔 伊普西龙 泽塔 伊塔 克莱尔 阿蕾克西娅 萝兹 雪姬'.split(' ');
+for(const {name} of cards.slice(1)){
+  for(const lang of ['zh','en','ja']){
+    await reply(ctx,agent,{name,text:'你好',manual:'喝茶',demonized:true,lang},null,at(12));
+    assert.equal(request.system.includes('【外典·魔人化】'),supportedForms.includes(name),name);
+  }
 }
 assert.equal(cmd.name,'shadow-chat');
 const ids={},calls=[];
@@ -373,8 +380,8 @@ console.log('PASS: calendar, 192 slots, leap day, midnight, host tool, package')
 }
 
 // Render the bundled Chat and Roster with a fixed hook order and simulated browser events.
-function chatWindow(initial){
-  const name='测试角色',state={profiles:[{name,prompt:'测试',special:''}],rows:[]};
+function chatWindow(initial,name='测试角色'){
+  const state={profiles:[{name,prompt:'测试',special:''}],rows:[]};
   const hooks=[],listeners={},requests=[],prompts=[];
   let index,controls,mount=true,api;
   function useState(init){
@@ -412,6 +419,8 @@ function chatWindow(initial){
     return controls;
   }
   const tab={chat:initial,requests,prompts,
+    note:()=>render().find(c=>c.props?.className==='sr-form-note'),
+    formToggle:()=>render().find(c=>c.props?.className==='sr-demon')?.props,
     sync:()=>listeners.storage({key}),
     focus:()=>listeners.focus(),
     input:()=>render().find(c=>c.type==='input'&&c.props.maxLength===1500).props,
@@ -440,6 +449,27 @@ function chatWindow(initial){
     assert.deepEqual(tab.requests[0].history,b.history);
     assert.equal(tab.input().value,'');
     assert(!('draftThread' in tab.chat));
+  }
+  assert(!chatWindow(a).formToggle());
+  assert(!chatWindow(a,'爱丽丝').formToggle());
+  const alpha=chatWindow(a,'阿尔法');
+  alpha.button('?').onClick();
+  assert(alpha.note().children.at(-1).includes('失去了暗影'));
+  alpha.button('?').onClick();
+  assert(!alpha.note());
+  alpha.button('是，叫醒')?.onClick();
+  let flashes=0,now=0;
+  const view={matchMedia:()=>({matches:false}),performance:{now:()=>0},requestAnimationFrame:fn=>fn(now+=20)};
+  const brush=new Proxy({stroke(){flashes++;}},{get:(obj,k)=>obj[k]??(()=>{})});
+  const canvas={ownerDocument:{defaultView:view},isConnected:true,getContext:()=>brush};
+  for(const checked of [true,false]){
+    flashes=0;
+    assert.equal(alpha.formToggle()['aria-pressed'],!checked);
+    alpha.formToggle().onClick({currentTarget:{ownerDocument:canvas.ownerDocument,querySelector:()=>canvas}});
+    assert.equal(flashes>0,checked);
+    alpha.type('你好');
+    await alpha.send();
+    assert.equal(alpha.requests.at(-1).demonized,checked);
   }
   const focused=chatWindow(a);
   focused.type('草稿');
@@ -1072,4 +1102,71 @@ function chatWindow(initial){
   change('silk');
   assert(!attached.size&&!frames.size&&!observers.size&&!listeners.size);
   console.log('PASS: bundled overlay, six slider skins, cross-window switching and cleanup');
+}
+
+// English and Japanese cover every built-in string and leave stored Chinese keys alone.
+{
+  let api;
+  const window=new EventTarget(),store=new Map();
+  window.__ModuleLoader__={load:({factory})=>{api=factory(()=>({}));}};
+  new Function('window','localStorage',read('client.js').replace('  return {inject:',
+    '  return {zh,en,ja,dicts,themeText,fishLines,shortLines,lines,fishPool,nameText,activityText,detailText,errorText,'+
+    'tr,theme,nameOf,roleName,roleKey,birthdayOf,activityOf,detailOf,daysLeft,errorOf,installLang,syncLang,langKey,watchLang,lineSize,lang:()=>lang}; return {inject:'))(
+    window,{getItem:k=>store.get(k)??null});
+  assert.deepEqual(Object.keys(api.ja).sort(),Object.keys(api.zh).sort());
+  for(const code of ['en','ja']){
+    assert.deepEqual(Object.keys(api.themeText[code]),Object.keys(api.themeText.zh));
+    assert.equal(api.fishLines[code].short.length,api.shortLines.length);
+    assert.equal(api.fishLines[code].long.length,api.lines.length);
+  }
+  const cjk=/[\u4e00-\u9fff]/;
+  for(const n of [...d.birthdays.map(r=>r.name),...d.timeline.characters,...cards.slice(1).map(c=>c.name)])
+    if(cjk.test(n))assert(api.nameText[n],n);
+  for(const label of new Set(Object.values(d.timeline.grid).flat().filter(Boolean)))
+    assert(api.activityText[label.replace(/[①②③]$/,'')],label);
+  for(const [n,table] of Object.entries(d.timeline.details))
+    assert.deepEqual(Object.keys(api.detailText[n]).sort(),Object.keys(table).sort(),n);
+  for(const [,message] of (read('index.js')+read('core.js')).matchAll(/Error\('([^']+)'\)/g))
+    if(cjk.test(message))assert(api.errorText[message],message);
+
+  let active='ja',notify;
+  const seen=[];
+  const stop=api.installLang({getLocale:()=>({active}),subscribe:fn=>{notify=fn;return ()=>{notify=null;};}},
+    k=>active==='fr'?api.en[k]:api.zh[k]);
+  api.watchLang(v=>seen.push(v));
+  assert.equal(api.tr('title'),'陰実');
+  assert.equal(api.activityOf('任务②'),'任務②');
+  assert.equal(api.fishPool(false)[1],api.lines[1]);
+  assert.equal(api.roleName('自建角色'),'自建角色');
+  active='en-US';notify();
+  assert.equal(api.lang(),'en');
+  assert.equal(api.activityOf('任务②'),'Mission 2');
+  assert.equal(api.daysLeft(1),'1 day away');
+  assert.equal(api.roleKey('alpha'),'阿尔法');
+  assert.equal(api.birthdayOf({name:'姐姐',id:'x'}),'姐姐');
+  assert.match(api.detailOf('希德·卡盖诺',scene(d,'希德·卡盖诺',{},at(1))),/swordsmanship/);
+  for(const message of ['模型请求未完成：X。请检查所选模型与服务商设置。','角色请求异常（X），请记录错误码及所选模型。','写入历史失败（X）'])
+    assert.doesNotMatch(api.errorOf(message),cjk);
+  for(const line of [...api.fishPool(true),...api.fishPool(false)])assert.doesNotMatch(line,cjk);
+  active='fr';notify();assert.equal(api.lang(),'en');
+  active='whale';notify();assert.equal(api.lang(),'zh');
+  store.set(api.langKey,'ja');api.syncLang();assert.equal(api.lang(),'ja');
+  stop();assert(!notify);assert.equal(api.lang(),'zh');
+  assert.deepEqual(seen,['ja','en','en','zh','ja']);
+
+  assert(scene(d,'雪莉',{manual:'Sleeping'},at(2)).ask);
+  assert(scene(d,'雪莉',{manual:'昼寝'},at(2)).ask);
+  assert(!scene(d,'雪莉',{manual:'not sleeping'},at(2)).ask);
+  await reply(ctx,agent,{...input,lang:'en'},null,at(12));
+  assert.match(request.system,/Reply in natural English/);
+  assert.doesNotMatch(request.system,/用简体中文|直接用中文/);
+  await reply(ctx,agent,{...input,lang:'ja'},null,at(12));
+  assert.match(request.system,/日本語だけで返答/);
+  await reply(ctx,agent,input,null,at(12));
+  assert.match(request.system,/直接用中文/);
+  await registered.get('shadow-import-history').handler({rawInput:JSON.stringify({...importInput,workspaceId:'here',lang:'ja',displayName:'アルファ'})});
+  assert.match(stored.seed[2].data.message.content[0].text,/日本語だけで返答/);
+  assert.equal(stored.seed.find(e=>e.type==='session/title').data.title,'陰実 · アルファ');
+  assert(JSON.parse(read('locale/ja.json')).meta.title);
+  console.log('PASS: English and Japanese coverage, host language, override and reply language');
 }

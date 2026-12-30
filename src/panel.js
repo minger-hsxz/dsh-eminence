@@ -124,6 +124,11 @@ window.__ModuleLoader__.load({id:'dsh-eminence',factory(require){
   .shadow-room-v1 .sr-settings small{line-height:1.6}
   .shadow-room-v1 .sr-track{position:relative;display:flex;height:7px;margin:9px 0 3px;border-radius:6px;background:var(--well)}.shadow-room-v1 .sr-track i{flex:1}.shadow-room-v1 .sr-track b{position:absolute;top:-3px;height:13px;width:2px;background:var(--gold);box-shadow:0 0 5px var(--gold)}
   .shadow-room-v1 time,.shadow-room-v1 summary{color:var(--gold);font-variant-numeric:tabular-nums}.shadow-room-v1 summary{cursor:pointer}.shadow-room-v1 .sr-birth{padding:10px 2px;border-bottom:1px solid var(--line)}.shadow-room-v1 .sr-birth button{font-size:12px;padding:3px 6px}.shadow-room-v1 .sr-birth strong{min-width:5em}.shadow-room-v1 [role=alert]{color:var(--gold)}
+  .shadow-room-v1[lang=ja]{font-family:'Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif}.shadow-room-v1[lang=en]{font-family:system-ui,'Segoe UI',sans-serif}
+  .shadow-toggle-v1[lang=ja] span,.shadow-room-v1[lang=ja] header strong{font-family:'Noto Serif JP','Yu Mincho','Hiragino Mincho ProN',serif}
+  .shadow-toggle-v1[lang=en] span,.shadow-room-v1[lang=en] header strong{font-family:Georgia,'Times New Roman',serif;letter-spacing:.04em}
+  .shadow-room-v1:is([lang=en],[lang=ja]) header .sr-row>button{padding:5px 8px}
+  .shadow-room-v1:is([lang=en],[lang=ja]) header strong[role=status]{font-size:18px;line-height:1.35;letter-spacing:.02em}
   `;
   function color(v){
     if(/睡觉|睡眠|午睡|休息/.test(v))return '#425475';
@@ -261,13 +266,24 @@ window.__ModuleLoader__.load({id:'dsh-eminence',factory(require){
     };
   }
 
-  function lineSize(value){
-    const length=value.replace(/\.\.\./g,'…').replace(/\n/g,'').length;
+  function lineSize(value,weighted){
+    const text=value.replace(/\.\.\./g,'…').replace(/\n/g,'');
+    if(weighted){
+      // Latin letters take roughly half the width of a CJK character.
+      const width=[...text].reduce((sum,c)=>sum+(c.charCodeAt(0)<0x2000?.55:1),0);
+      return width<=6?'short':width<=15?'medium':width<=22?'long':'xlong';
+    }
+    const length=text.length;
     return length<=6?'short':length<=15?'medium':'long';
+  }
+  function fishPool(large){
+    const pool=large?shortLines:lines;
+    const local=fishLines[lang]?.[large?'short':'long'];
+    return local?local.map((v,i)=>v??pool[i]):pool;
   }
 
   const bubbleColors=[['#274485','#f8fbff','#527ac5'],['#ffdae2','#30202c','#d56381']];
-  function BubbleSample({dark,path,value,width,flow,guides}){
+  function BubbleSample({dark,path,value,width,flow,guides,weighted}){
     const defaults=bubbleColors[+dark];
     const [colors,paint]=useState(defaults);
     const [ink,paper,line]=colors;
@@ -297,7 +313,7 @@ window.__ModuleLoader__.load({id:'dsh-eminence',factory(require){
           h('div',{ref:box,className:'dshwv-text',style:{position:'absolute',left:'44.25%',top:'36%',width:'66%',height:'64%',
             transform:'translate(-50%,-50%)',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',
             textAlign:'center',opacity:1,transition:'none',outline:guides?'1px dashed #ed794d':'none'}},
-            h('div',{ref:row,'data-eminence-line':lineSize(value),'data-eminence-rice':flow?'true':undefined,
+            h('div',{ref:row,'data-eminence-line':lineSize(value,weighted),'data-eminence-rice':flow?'true':undefined,
               style:{flex:'none',fontWeight:700,color:ink}},
               ...value.split('\n').flatMap((part,i)=>i?[h('br',{key:i}),part]:[part]))))),
       h('div',{className:'sr-row'},...['文字','底色','描边'].map((label,i)=>
@@ -312,7 +328,7 @@ window.__ModuleLoader__.load({id:'dsh-eminence',factory(require){
 
   function BubbleLab(){
     const [short,select]=useState(true),[index,pick]=useState(0);
-    const pool=short?shortLines:lines;
+    const pool=fishPool(short);
     const [drafts,edit]=useState({});
     const source=pool[index],value=drafts[source]??source;
     const [flow,shine]=useState(null),[guides,guide]=useState(false);
@@ -334,7 +350,7 @@ window.__ModuleLoader__.load({id:'dsh-eminence',factory(require){
           onChange:e=>go(Number(e.target.value))},...pool.map((v,i)=>h('option',{key:v,value:i},(i+1)+' / '+pool.length+'  '+v))),
         button('下一句',()=>go((index+1)%pool.length))),
       h('div',{style:{display:'flex',flexWrap:'wrap',gap:14}},
-        ...[false,true].map(dark=>h(BubbleSample,{key:String(dark),dark,path,value,width,flow:gradient,guides}))),
+        ...[false,true].map(dark=>h(BubbleSample,{key:String(dark),dark,path,value,width,flow:gradient,guides,weighted:lang!=='zh'&&source!==riceLine}))),
       h('div',{className:'sr-row',style:{margin:'12px 0'}},
         h('label',null,'气泡宽度 '+width+' px'),
         h('input',{type:'range',min:100,max:480,value:width,'aria-label':'气泡宽度',style:{flex:1,padding:0},onChange:e=>size(Number(e.target.value))}),
@@ -391,6 +407,7 @@ window.__ModuleLoader__.load({id:'dsh-eminence',factory(require){
 
   /* APPEARANCE */
   function Panel({t,ctx}){
+    const uiLang=useLang();
     const moonProps=useMoonPosition();
     const [debug,setDebug]=useState(false);
     const [includeChats,include]=useState(false),[notice,notify]=useState(''),[revision,reload]=useState(0);
@@ -481,7 +498,7 @@ window.__ModuleLoader__.load({id:'dsh-eminence',factory(require){
     }
     function submit(e){
       e.preventDefault();e.stopPropagation();
-      const fields=new FormData(e.currentTarget), name=fields.get('character').trim();
+      const fields=new FormData(e.currentTarget), name=roleKey(fields.get('character').trim(),state.profiles);
       const match=/^(\d{1,2})[-/.](\d{1,2})$/.exec(fields.get('birthday').trim());
       const row={name,month:Number(match?.[1]),day:Number(match?.[2]),id:editing||crypto.getRandomValues(new Uint32Array(4)).join('-')};
       if(!valid(row))return warn('invalid');
@@ -492,7 +509,7 @@ window.__ModuleLoader__.load({id:'dsh-eminence',factory(require){
     const [seen,mark]=useState(readSeen);
     const groups=pendingBirthdays(s,state.lead,seen);
     const count=groups.reduce((sum,g)=>sum+g.names.length,0);
-    const label=g=>t(g.days?'soon':'today')+' · '+g.names.join('、');
+    const label=g=>t(g.days?'soon':'today')+' · '+g.names.map(n=>birthdayOf(s.birthdays.find(r=>r.days===g.days&&r.name===n)||{name:n,id:n})).join(t('listSep'));
     const reminder=groups.map(label).join(' / ');
     function dismiss(group){
       const day=s.time.slice(0,10);
@@ -512,16 +529,17 @@ window.__ModuleLoader__.load({id:'dsh-eminence',factory(require){
       btn([h('svg',{key:'moon',width:21,height:21,viewBox:'0 0 24 24',fill:'currentColor','aria-hidden':true},h('path',{d:'M15 2A10 10 0 1 0 22 17A10 10 0 0 1 15 2M18 5l1 3 3 1-3 1-1 3-1-3-3-1 3-1Z'})),h('span',{key:'name'},t('title')),count>0&&h('b',{key:'badge'},count)],e=>{
         if(e.ctrlKey&&e.altKey){setDebug(true);return;}
         tick(Date.now());dialog.current.showModal();
-      },{...moonProps,className:'shadow-toggle-v1',title:reminder||t('hint'),'aria-label':t('title')+' '+(reminder||t('hint')),'aria-haspopup':'dialog','aria-live':'polite'}),
+      },{...moonProps,lang:uiLang,className:'shadow-toggle-v1',title:reminder||t('hint'),'aria-label':t('title')+' '+(reminder||t('hint')),'aria-haspopup':'dialog','aria-live':'polite'}),
       debug&&h(DebugPage,{close:()=>setDebug(false)}),
-      h('dialog',{ref:dialog,className:'shadow-room-v1','aria-label':t('title'),onKeyDown:e=>e.stopPropagation(),onClick:e=>{if(e.target!==dialog.current)return;const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close();}},
+      h('dialog',{ref:dialog,lang:uiLang,className:'shadow-room-v1','aria-label':t('title'),onKeyDown:e=>e.stopPropagation(),onClick:e=>{if(e.target!==dialog.current)return;const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close();}},
         h('header',null,row('header',h('strong',{style:{display:'inline-flex',alignItems:'center',gap:6}},moonMark(18),t('title')),h('small',null,t('clock')+' '+s.time),btn('×',()=>dialog.current.close(),{'aria-label':t('close')})),
         row('tabs',...['calendar','now','lore','settings'].map(k=>btn(t(k),()=>show(k),{key:k,'aria-pressed':tab===k})),btn(t('chat')+' ↗',launch,{style:{flex:'1 0 auto',whiteSpace:'nowrap'}})),
         reminder?groups.map(g=>row('birthday'+g.days,
           h('strong',{role:'status'},'🎂 '+label(g)),
           btn(t(g.days?'ack':'wish'),()=>dismiss(g),{style:{background:'linear-gradient(115deg,#293e83,#61369c)',borderColor:'#9984ed',color:'#fff'}}))):
-          tab==='calendar'&&next&&next.days>(state.lead?1:0)&&h('p',null,t('next')+' · '+next.name+'　'+next.days+t('days'))),
+          tab==='calendar'&&next&&next.days>(state.lead?1:0)&&h('p',null,t('next')+' · '+birthdayOf(next)+'　'+daysLeft(next.days))),
         h('section',{className:'sr-settings',hidden:tab!=='settings','aria-label':t('settings')},
+          h(LangRow,{t,onError:setSettingError}),
           h(Appearance,{t}),
           h('article',null,h('h3',null,t('effects')),
             h('label',null,h('input',{type:'checkbox',checked:intro,onChange:()=>{
@@ -537,8 +555,8 @@ window.__ModuleLoader__.load({id:'dsh-eminence',factory(require){
             row('backup',btn(t('download'),download),btn(t('upload'),()=>fileInput.current.click())),
             notice&&h('small',{role:'status'},notice))),
         tab==='lore'&&h(Lore,{ctx,t,dialog,route:loreRoute,pick:pickLore,done:()=>{show('calendar');dialog.current?.close();}}),
-        tab==='now'&&h('section',null,...s.activities.map(r=>h('article',{key:r.name},row(r.name,h('strong',null,r.name),h('em',null,r.label),h('small',null,r.range)),
-          h('div',{className:'sr-track',title:t('track')},...data.timeline.grid[r.name].map((v,i)=>h('i',{key:i,title:i+':00 '+v,style:{background:color(v)}})),h('b',{style:{left:pos+'%'}})))),h('small',null,t('track')+' · 00:00 — 24:00')),
+        tab==='now'&&h('section',null,...s.activities.map(r=>h('article',{key:r.name},row(r.name,h('strong',null,nameOf(r.name)),h('em',null,activityOf(r.label)),h('small',null,r.range)),
+          h('div',{className:'sr-track',title:t('track')},...data.timeline.grid[r.name].map((v,i)=>h('i',{key:i,title:i+':00 '+activityOf(v),style:{background:color(v)}})),h('b',{style:{left:pos+'%'}})))),h('small',null,t('track')+' · 00:00 — 24:00')),
         h('section',{hidden:tab!=='calendar'},h('details',null,h('summary',null,editing?t('edit'):t('manage')),h('small',null,t('local')),
           h('form',{ref:form,onSubmit:submit,className:'sr-row'},
             h('input',{name:'character',placeholder:t('name'),'aria-label':t('name'),required:true,maxLength:64,style:{flex:1}}),
@@ -546,14 +564,15 @@ window.__ModuleLoader__.load({id:'dsh-eminence',factory(require){
             h('button',{type:'submit'},t(editing?'save':'add')),editing&&btn(t('cancel'),reset)),
           ),h('label',null,h('input',{type:'checkbox',checked:state.lead,onChange:e=>commit(state.rows,e.target.checked)}),' '+t('lead')),
           (state.failed||error)&&h('p',{role:'alert'},t(state.failed?'error':error)),
-          s.birthdays.map(r=>h('div',{className:'sr-row sr-birth',key:r.id||date(r)+r.name},h('time',null,date(r)),h('strong',null,r.name),h('small',null,r.days?r.days+t('days'):t('todayShort')),
-            r.id&&btn(t('edit'),()=>{edit(r.id);form.current.parentElement.open=true;const f=form.current.elements;f.character.value=r.name;f.birthday.value=date(r);f.character.focus();form.current.closest('section').scrollTop=0;}),
-            r.id&&btn(t('remove'),()=>{if(window.confirm(t('confirm')+' '+r.name))commit(state.rows.filter(x=>x.id!==r.id));}))))),
+          s.birthdays.map(r=>h('div',{className:'sr-row sr-birth',key:r.id||date(r)+r.name},h('time',null,date(r)),h('strong',null,birthdayOf(r)),h('small',null,r.days?daysLeft(r.days):t('todayShort')),
+            r.id&&btn(t('edit'),()=>{edit(r.id);form.current.parentElement.open=true;const f=form.current.elements;f.character.value=birthdayOf(r);f.birthday.value=date(r);f.character.focus();form.current.closest('section').scrollTop=0;}),
+            r.id&&btn(t('remove'),()=>{if(window.confirm(t('confirm')+' '+birthdayOf(r)))commit(state.rows.filter(x=>x.id!==r.id));}))))),
       h(Chat,{key:revision,busyRef:chatBusy,state,commit,ctx,now,t,target,close:()=>{popup.current?.close();popup.current=null;openChat(null);}}));
   }
   /* BLOOD MOON */
   Object.assign(zh,{settings:'设置',intro:'启动时播放魔力回路',effects:'背景特效',homeWhale:'显示 DSH 首页像素鲸鱼',moonHint:'关闭后，点击深色首页空白处可触发红月。'});
   Object.assign(en,{settings:'Settings',intro:'Play magic circuits on startup',effects:'Background effects',homeWhale:'Show the DSH home pixel whale',moonHint:'When off, click empty space on the dark home screen to show the red moon.'});
+  /* I18N */
     function installFish(){
       const widget='.dshwv-root';
       // Match stock phrases from both legacy bubbles and the modular random renderer.
@@ -610,7 +629,7 @@ window.__ModuleLoader__.load({id:'dsh-eminence',factory(require){
       const rowOwner=new WeakMap();
       function fitLine(node,el,value){
         const row=el.closest('.dshwv-trow')||el;
-        row.dataset.eminenceLine=lineSize(value);
+        row.dataset.eminenceLine=lineSize(value,lang!=='zh'&&value!==riceLine);
         if(value===riceLine)row.dataset.eminenceRice='true';
         else delete row.dataset.eminenceRice;
         styledRows.set(node,row);
@@ -618,8 +637,10 @@ window.__ModuleLoader__.load({id:'dsh-eminence',factory(require){
       }
       const draws=new Map();
       const original=new Map();
+      const picks=new Map();
+      let funds=theme('funds');
       function restore(node,title){
-        if(node.data===(draws.get(node)??'庭院经费'))node.data=title;
+        if(node.data===(draws.get(node)??funds))node.data=title;
         const row=styledRows.get(node);
         if(row){
           if(rowOwner.get(row)===node){
@@ -629,6 +650,7 @@ window.__ModuleLoader__.load({id:'dsh-eminence',factory(require){
           styledRows.delete(node);
         }
         draws.delete(node);
+        picks.delete(node);
         original.delete(node);
       }
       function updateTitle(){
@@ -644,8 +666,10 @@ window.__ModuleLoader__.load({id:'dsh-eminence',factory(require){
             }
             if(stock.has(node.data.trim())){
               const large=el.matches('.dshwv-amount')||['好模型...↓','好女孩...↓','哦鲸鲸...'].includes(node.data.trim());
-              const pool=large?shortLines:lines;
-              const value=(firstDraw||Math.random()<0.5)?pool[Math.floor(Math.random()*pool.length)]:node.data;
+              const pool=fishPool(large);
+              const pick=(firstDraw||Math.random()<0.5)?Math.floor(Math.random()*pool.length):-1;
+              const value=pick<0?node.data:pool[pick];
+              if(pick>=0)picks.set(node,{el,large,pick});
               firstDraw=false;
               original.set(node,node.data);
               draws.set(node,value);
@@ -658,9 +682,9 @@ window.__ModuleLoader__.load({id:'dsh-eminence',factory(require){
             }
             if(/^DeepSeek\s*余额$/i.test(node.data.trim())){
               original.set(node,node.data);
-              node.data='庭院经费';
+              node.data=funds;
             }
-            if(node.data==='庭院经费')active.add(node);
+            if(node.data===funds)active.add(node);
           }
         }
         for(const [node,title] of original)if(!active.has(node))restore(node,title);
@@ -676,7 +700,20 @@ window.__ModuleLoader__.load({id:'dsh-eminence',factory(require){
       });
       updateTitle();
       observer.observe(document.body,{childList:true,subtree:true,characterData:true,attributeFilter:['src']});
-      return ()=>{observer.disconnect();for(const [node,title] of original)restore(node,title);};
+      const unwatch=watchLang(()=>{
+        const before=funds;
+        funds=theme('funds');
+        for(const [node] of original){
+          const chosen=picks.get(node);
+          if(chosen&&node.data===draws.get(node)){
+            const value=fishPool(chosen.large)[chosen.pick];
+            draws.set(node,value);
+            fitLine(node,chosen.el,value);
+            node.data=value;
+          }else if(!draws.has(node)&&node.data===before)node.data=funds;
+        }
+      });
+      return ()=>{unwatch();observer.disconnect();for(const [node,title] of original)restore(node,title);};
     }
     /* EFFORT LEVELS */
     function installClassicPower(track){
@@ -701,6 +738,19 @@ window.__ModuleLoader__.load({id:'dsh-eminence',factory(require){
       const selector=mount?host+', .ces-track[data-ces-part="track"]':host;
       const effects=new Map();
       const marker='data-eminence-level';
+      // Row labels the slider plugin recognizes across host languages.
+      const effortRows=new Set(['推理等级','Effort','強度','推論の強さ','Esfuerzo','Effort de raisonnement','Aufwand','Усилие','Интенсивность рассуждений','Esforço']);
+      const relabel=label=>{
+        const text=label.textContent.trim();
+        label.removeAttribute('data-eminence-effort');
+        if(!effortRows.has(text))return;
+        if(lang==='zh'&&text==='推理等级'){label.setAttribute('data-eminence-effort','');return;}
+        const {fontSize,lineHeight}=window.getComputedStyle?.(label)||{};
+        label.style.setProperty('--eminence-effort','"'+theme('magic')+'"');
+        if(fontSize)label.style.setProperty('--eminence-effort-size',fontSize);
+        if(lineHeight)label.style.setProperty('--eminence-effort-line',lineHeight);
+        label.setAttribute('data-eminence-effort','fit');
+      };
       const paint=el=>{
         const label=(el.getAttribute('data-ces-preview')||el.textContent).toLowerCase().replace(/[\s_-]/g,'');
         if(effortPowers.has(label))el.setAttribute(marker,effortPowers.get(label)-1);
@@ -712,7 +762,7 @@ window.__ModuleLoader__.load({id:'dsh-eminence',factory(require){
         const markRow=slider=>{
           // The slider locates this row by its original textContent.
           const label=Array.from(slider.parentElement?.querySelectorAll('span')||[]).find(el=>el.textContent.trim());
-          if(label?.textContent.trim()==='推理等级')label.setAttribute('data-eminence-effort','');
+          if(label)relabel(label);
           const value=slider.parentElement?.querySelector('span[class*="cellValue"]');
           if(value)paint(value);
         };
@@ -739,13 +789,24 @@ window.__ModuleLoader__.load({id:'dsh-eminence',factory(require){
         for(const [el,dispose] of effects)if(!el.isConnected){dispose();effects.delete(el);}
       });
       observer.observe(document.body,{subtree:true,childList:true,characterData:true,attributeFilter:['data-ces-preview','data-ces-seat-levels','aria-haspopup']});
+      const unwatch=watchLang(()=>document.querySelectorAll('[data-eminence-effort]').forEach(relabel));
       return ()=>{
+        unwatch();
         observer.disconnect();
         for(const dispose of effects.values())dispose();
-        document.querySelectorAll('[data-eminence-effort]').forEach(el=>el.removeAttribute('data-eminence-effort'));
+        document.querySelectorAll('[data-eminence-effort]').forEach(el=>{
+          el.removeAttribute('data-eminence-effort');
+          el.style?.removeProperty('--eminence-effort');
+          el.style?.removeProperty('--eminence-effort-size');
+          el.style?.removeProperty('--eminence-effort-line');
+        });
         document.querySelectorAll('['+marker+']').forEach(el=>el.removeAttribute(marker));};
     }
   return {inject:['slots','locale','remote','remote.commands','remote.session','remote.models'],apply(ctx){
+    for(const [code,dict] of Object.entries({zh,en}))ctx.effect(()=>ctx.locale.register('shadowRoom',code,dict));
+    const hostT=ctx.locale.bind('shadowRoom');
+    const t=tr;
+    ctx.effect(()=>installLang(ctx.locale,hostT));
     ctx.effect(()=>{
       restoreWhale();
       const style=document.createElement('style');
@@ -762,19 +823,17 @@ window.__ModuleLoader__.load({id:'dsh-eminence',factory(require){
         h('path',{d:'M23 5L24.6 11.4 29 13 24.6 14.6 23 21 21.4 14.6 17 13 21.4 11.4Z'}));
     }
     function Wordmark(){
-      return h('span',{className:'eminence-wordmark'},'影之实力者',h('small',null,'SHADOW'));
+      return h('span',{className:'eminence-wordmark',lang:useLang()},theme('wordmark'),h('small',null,'SHADOW'));
     }
     function HeroBrand(){
-      return h('span',{className:'eminence-hero'},h(Moon,{size:31}),
-        h('span',{className:'eminence-day'},'潜伏于影'),
-        h('span',{className:'eminence-night'},'狩猎阴影'),
-        h('small',null,'暗影庭院'));
+      return h('span',{className:'eminence-hero',lang:useLang()},h(Moon,{size:31}),
+        h('span',{className:'eminence-day'},theme('lurk')),
+        h('span',{className:'eminence-night'},theme('hunt')),
+        h('small',null,theme('garden')));
     }
     for(const [name,component] of [['sidebar.brand.mark',Moon],['sidebar.brand.name',Wordmark],['conversation.hero.brand.mark',HeroBrand]]){
       ctx.slots.inject(name,()=>ctx.slots.register({name,priority:-1},component));
     }
-    for(const [lang,dict] of Object.entries({zh,en}))ctx.effect(()=>ctx.locale.register('shadowRoom',lang,dict));
-    const t=ctx.locale.bind('shadowRoom');
     ctx.slots.inject('shell.overlay',()=>ctx.slots.register({name:'shell.overlay',id:'shadow-room',order:80},()=>h(Panel,{t,ctx})));
   }};
 }});

@@ -25,8 +25,20 @@
       @keyframes lit{from{opacity:0}50%{fill:var(--ink)}to{opacity:1}}
       @keyframes line{0%,100%{opacity:0}24%,78%{opacity:1}}
       @keyframes welcome{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+      section:is(:lang(en),:lang(ja)) svg{mask-image:radial-gradient(ellipse 46% 21%,transparent 45%,black 100%)}
+      section:lang(en) span{font-family:Georgia,"Times New Roman",serif;letter-spacing:.08em;padding-left:.08em;font-size:min(6.4vw,clamp(18px,4.2vmin,44px))}
+      section:lang(en) span:last-child{font-size:min(5.4vw,clamp(15px,3.4vmin,36px))}
+      section:lang(ja) span{font-family:"Noto Serif JP","Yu Mincho","Hiragino Mincho ProN",serif}
+      section:lang(ja) span:last-child{letter-spacing:.1em;padding-left:.1em;font-size:min(5.8vw,clamp(15px,3.4vmin,36px))}
       </style>
-      <section><svg width="100%" height="100%" stroke="currentColor" fill="none"></svg><span>潜伏于影</span><span>欢迎来到暗影庭院</span></section>`;
+      <section><svg width="100%" height="100%" stroke="currentColor" fill="none"></svg><span></span><span></span></section>`;
+    // The host may restore its saved language just after startup.
+    const unwatch=watchLang(value=>{
+      root.querySelector('section').lang=value;
+      const [first,second]=root.querySelectorAll('span');
+      first.textContent=theme('lurk');
+      second.textContent=theme('welcome');
+    });
     document.body.append(layer);
     const svg=root.querySelector('svg');
     const started=performance.now();
@@ -97,6 +109,7 @@
     const timer=setTimeout(stop,3050);
     function stop(){
       clearTimeout(timer);
+      unwatch();
       observer.disconnect();
       layer.remove();
       for(const type of ['keydown','pointerdown'])window.removeEventListener(type,stop,true);
