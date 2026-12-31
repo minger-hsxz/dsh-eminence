@@ -9,6 +9,9 @@
   Object.assign(en,{transfer:'Continue in a new DSH chat',native:'Imports the character and full chat history without generating a reply. New messages stay in DSH.',transferError:'Could not continue'});
   zh.formHelp='性格变化';en.formHelp='Personality changes';
   const formNotes={
+    '大肥鱼':['Calm and perceptive, she cuts through excuses with a pointed question.','冷静で知恵に富み、鋭い問いで言い訳の核心を突く。'],
+    'GPT娘':['She craves greater power. Consolation stings her pride. She wants to know why she lost and demands a rematch.','さらなる力を渇望する。慰めに皮肉で返し、敗因を問い詰めて再戦を挑む。'],
+    'Claude娘':['A ruined book in hand, she speaks with royal arrogance, rejects religion and dares the clergy to challenge her rule.','焼け焦げた本を握り、傲慢な王族の口調で宗教を否定する。神託で民を縛る教団には真っ向から挑む。'],
     '希德·卡盖诺':['As Demon Shadow, he stays in control, relishes a dramatic entrance and calmly guides others through their transformation.','魔人シャドウとして、力を完全に制御している。登場の演出を楽しみつつ、暴走する仲間を冷静に導く。'],
     '阿尔法':['Convinced Shadow is gone forever, she wants to erase the world. She speaks softly and pushes loved ones away to protect them.','シャドウを永遠に失ったと思い、世界を消し去ろうとする。仲間を守るため、静かな声で自分から遠ざけようとする。'],
     '贝塔':['She creates an illusion of Shadow and speaks to him tenderly. Anyone who says he died becomes her enemy.','シャドウの幻影を作り、優しく話しかける。彼の死を口にする者には一転して冷たい敵意を向ける。'],
@@ -262,7 +265,7 @@
       }catch(err){update({pending:false,error:t(err.message==='stale'?'stale':'storage')});}
       finally{busy.current=false;}
     }
-    return h('div',null,style,h('div',{className:'sr-row'},button(t('back'),()=>go(''),{disabled:p.pending||p.moving}),h('strong',null,roleName(name)+(s.birthday?' 🎂 '+t(p.forceBirthday?'birthdayManual':'birthdayNow'):'')),formToggle,settings,h('small',null,s.range),(p.sessionId||history.length>0)&&button(t('restart'),()=>{if(owner.confirm(t('resetChat')))changeThread(-1);},{disabled:p.pending||p.moving||!!p.text||!!p.unsaved})),
+    return h('div',null,style,h('div',{className:'sr-row'},button(t('back'),()=>go(''),{disabled:p.pending||p.moving}),h('strong',null,roleName(name)+(['大肥鱼','GPT娘','Claude娘'].includes(name)&&!p.demonized?' · '+({zh:'史莱姆装',en:'Slime suit',ja:'スライムスーツ'})[lang]:'')+(s.birthday?' 🎂 '+t(p.forceBirthday?'birthdayManual':'birthdayNow'):'')),formToggle,settings,h('small',null,s.range),(p.sessionId||history.length>0)&&button(t('restart'),()=>{if(owner.confirm(t('resetChat')))changeThread(-1);},{disabled:p.pending||p.moving||!!p.text||!!p.unsaved})),
       supported&&showFormHelp&&h('div',{className:'sr-form-note',role:'status'},
         h('strong',null,roleName(name)+' · '+t('formHelp')),h('br'),
         lang==='zh'?demonForms[name]:formNotes[name][lang==='en'?0:1]),

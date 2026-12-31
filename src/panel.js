@@ -462,6 +462,7 @@ window.__ModuleLoader__.load({id:'dsh-eminence',factory(require){
           const win=window.open('about:blank','_blank','popup=yes,width=510,height=740,resizable=yes,scrollbars=yes');
           if(win&&!win.closed&&win!==window){
             popup.current=win;
+            attachScriptWindow(win);
             win.document.title=t('title')+' · '+t('chat');
             win.addEventListener('pagehide',()=>{if(popup.current===win){popup.current=null;openChat(null);}},{once:true});
             openChat({win,createPortal});return;

@@ -30,11 +30,21 @@
       section:lang(en) span:last-child{font-size:min(5.4vw,clamp(15px,3.4vmin,36px))}
       section:lang(ja) span{font-family:"Noto Serif JP","Yu Mincho","Hiragino Mincho ProN",serif}
       section:lang(ja) span:last-child{letter-spacing:.1em;padding-left:.1em;font-size:min(5.8vw,clamp(15px,3.4vmin,36px))}
+      section[data-midgar]:lang(en) span{
+        font-family:ShadowRoomScript,Georgia,serif;font-weight:400;font-synthesis:none;
+        font-feature-settings:"calt" 1;letter-spacing:normal;padding-left:0;
+        font-size:min(8vw,clamp(22px,5.2vmin,54px))
+      }
+      section[data-midgar]:lang(en) span:last-child{font-size:min(6.8vw,clamp(18px,4.3vmin,46px))}
       </style>
       <section><svg width="100%" height="100%" stroke="currentColor" fill="none"></svg><span></span><span></span></section>`;
     // The host may restore its saved language just after startup.
     const unwatch=watchLang(value=>{
-      root.querySelector('section').lang=value;
+      const section=root.querySelector('section');
+      section.lang=value;
+      section.toggleAttribute('data-midgar',!!activeScript);
+      // Start fetching the embedded face before the first line fades in.
+      if(activeScript)document.fonts?.load('400 40px ShadowRoomScript','Shadow').catch(()=>{});
       const [first,second]=root.querySelectorAll('span');
       first.textContent=theme('lurk');
       second.textContent=theme('welcome');

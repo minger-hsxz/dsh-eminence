@@ -62,9 +62,17 @@ function character({name,profile={name,prompt:'',special:''},dates=[],manual,wak
   ].filter(Boolean).join('\n\n');
   return {prompt,current};
 }
+function resolveWorkspace(registry,id){
+  const workspace=registry.get(id);
+  if(!workspace)throw Object.assign(Error(),{code:'WORKSPACE_NOT_FOUND'});
+  const cwd=workspace.defaultEnvironmentId!=null && registry.environments?.mainDirectory
+    ?registry.environments.mainDirectory(workspace.defaultEnvironmentId):workspace.path;
+  if(typeof cwd!=='string'||!cwd.trim())throw Object.assign(Error(),{code:'WORKSPACE_PATH_MISSING'});
+  return {workspace,cwd};
+}
 async function loreContext(ctx,id,name,signal){
   try{
-    const root=await realpath(ctx.workspaceRegistry.get(id).path);
+    const root=await realpath(resolveWorkspace(ctx.workspaceRegistry,id).cwd);
     async function load(file,limit){
       const path=join(root,file);
       if(await realpath(path)!==path)throw Error();
@@ -149,13 +157,12 @@ export function apply(ctx) {
         const persona=[`请在此会话中继续扮演${name}，只做${target?.name||'中文'}角色对话，不调用工具，不执行操作。`,rulesFor(target),prompt,
           '导入时的场景（仅作剧情背景）：'+JSON.stringify({time:current.time,activity:current.label,detail:current.detail,tired:current.tired}),...ruleFor(target)].join('\n\n');
         stage='定位工作区';
-        const workspace=ctx.workspaceRegistry.get(workspaceId);
-        if(!workspace?.path)throw Error();
+        const {workspace,cwd}=resolveWorkspace(ctx.workspaceRegistry,workspaceId);
         stage='写入历史';
         const id=randomUUID(),createdAt=Date.now();
         const shown=target&&typeof input.displayName==='string'&&input.displayName.trim()?input.displayName.trim().slice(0,64):name;
         const seed=importEvents(shown,history,persona,createdAt,target?.title);
-        const stored=await ctx.sessionData.create({version:4,id,createdAt,cwd:workspace.path,isSeeded:false},{seed,signal});
+        const stored=await ctx.sessionData.create({version:4,id,createdAt,cwd,isSeeded:false},{seed,signal});
         stage='加载历史';
         await (await ctx.agents.createFromData(stored,{mode:'create',signal})).dispose();
         stage='添加到工作区';

@@ -108,6 +108,7 @@
 
   // [English, Japanese]
   const nameText={
+    '大肥鱼':['Big Fish','大肥魚'],'GPT娘':['GPT-chan','GPTちゃん'],'Claude娘':['Claude-chan','Claudeちゃん'],
     '暗影':['Shadow','シャドウ'],'希德·卡盖诺':['Cid Kagenou','シド・カゲノー'],
     '阿尔法':['Alpha','アルファ'],'阿尔法/奥莉薇':['Alpha / Olivier','アルファ／オリヴィエ'],
     '贝塔':['Beta','ベータ'],'伽马':['Gamma','ガンマ'],'德尔塔':['Delta','デルタ'],
@@ -267,7 +268,7 @@
   }
   function syncLang(){
     const choice=readLangChoice();
-    lang=choice==='auto'?hostLang:choice;
+    lang=activeScript?'en':choice==='auto'?hostLang:choice;
     for(const fn of langListeners)fn(lang);
   }
   function watchLang(fn){
@@ -291,26 +292,84 @@
       // Language packs fall back to one of the dictionaries registered with the host.
       return hostT('calendar')===en.calendar?'en':'zh';
     }
-    const refresh=()=>{hostLang=fromHost();syncLang();};
+    const dispose=[];
+    const detach=typeof document!=='undefined'?attachScriptWindow(window):null;
+    const current=()=>locale.getLocale?.()?.active??locale.getSnapshot?.()?.active;
+    let previous=current()||'en',approved='',disposed=false;
+    // Restoring a saved script at startup is not a new selection.
+    const migrationKey=langKey+'.script-exit-fixed';
+    try{
+      // Old English recovery and a deliberate English override shared the same value.
+      if(!localStorage.getItem(migrationKey)){
+        if(/^zh(?:[-_]|$)/i.test(previous)&&readLangChoice()==='en')localStorage.setItem(langKey,'auto');
+        localStorage.setItem(migrationKey,'1');
+      }
+    }catch{}
+    if(locale.addLanguage&&locale.setLocale){
+      for(const [id,label] of Object.entries(scripts)){
+        dispose.push(locale.addLanguage({id,label,fallback:'en'}));
+      }
+    }
+    function refresh(){
+      const id=current();
+      if(scripts[id]&&id!==activeScript&&id!==approved){
+        if(!confirmScript(id)){
+          // DSH persists its selection after notifying subscribers.
+          const restore=previous;
+          queueMicrotask(()=>{if(!disposed&&current()===id)locale.setLocale(restore);});
+          return;
+        }
+      }
+      previous=id||'en';
+      setScript(scripts[id]?id:'');
+      hostLang=fromHost();
+      syncLang();
+    }
+    selectScript=id=>{
+      if(scripts[id]){
+        if(!confirmScript(id))return;
+        approved=id;
+        try{
+          if(dispose.length)locale.setLocale(id);
+          else{setScript(id);syncLang();}
+        }finally{approved='';}
+      }else{
+        try{localStorage.setItem(langKey,id);}
+        finally{
+          if(activeScript){
+            setScript('');
+            locale.setLocale?.(id==='auto'?'en':id);
+          }
+          syncLang();
+        }
+      }
+    };
     const onStorage=e=>{if(!e.key||e.key===langKey)syncLang();};
+    approved=current();
     refresh();
+    approved='';
     const off=locale.subscribe?.(refresh);
     window.addEventListener('storage',onStorage);
     return ()=>{
+      disposed=true;
       if(typeof off==='function')off();
+      detach?.();
+      setScript('');
+      for(const undo of dispose.reverse())undo?.();
+      selectScript=null;
       window.removeEventListener('storage',onStorage);
       hostLang=lang='zh';
     };
   }
   function LangRow({t,onError}){
-    const [choice,setChoice]=useState(readLangChoice);
-    useEffect(()=>watchLang(()=>setChoice(readLangChoice())),[]);
+    const [choice,setChoice]=useState(()=>activeScript||readLangChoice());
+    useEffect(()=>watchLang(()=>setChoice(activeScript||readLangChoice())),[]);
     function change(e){
-      try{localStorage.setItem(langKey,e.target.value);onError(false);syncLang();}
+      try{selectScript(e.target.value);onError(false);}
       catch{onError(true);}
     }
-    const labels={auto:t('langAuto'),zh:'中文',en:'English',ja:'日本語'};
+    const labels={...scripts,auto:t('langAuto'),zh:'中文',en:'English',ja:'日本語'};
     return h('article',null,h('label',{style:{margin:0,gap:12}},t('language'),
-      h('select',{value:choice,onChange:change,style:{flex:1,minWidth:0,padding:7,color:'var(--gold)',background:'var(--well)',border:'1px solid var(--line)',borderRadius:8}},
-        ...langChoices.map(v=>h('option',{key:v,value:v},labels[v])))));
+      h('select',{'data-sr-language':'',value:choice,onChange:change,style:{flex:1,minWidth:0,padding:7,color:'var(--gold)',background:'var(--well)',border:'1px solid var(--line)',borderRadius:8}},
+        ...[...langChoices,...Object.keys(scripts)].map(v=>h('option',{key:v,value:v},labels[v])))));
   }

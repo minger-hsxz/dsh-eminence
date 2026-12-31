@@ -28,3 +28,7 @@
 侧栏月牙、首页标题旁的标记、开机动画里的魔力回路，以及插件图标 `assets/icon.svg`，是本仓库手写的 SVG。推理等级滑条的丝线和回路皮肤负责外观，交互仍由原插件处理。余额挂件换装替换默认小鲸鱼的显示图和经典配色，并把部分经典气泡换成影实台词；挂件配置和余额接口保持原样。
 
 如权利方希望调整或删除某类内容，请在 [Issues](https://github.com/minger-hsxz/dsh-eminence/issues) 说明范围。
+
+## Midgar Type 字体
+
+随插件分发的 Midgar Modern、Midgar Ancient I、Midgar Ancient II 来自 [Shadow Garden Fonts](https://github.com/minger-hsxz/Shadow-Garden-Fonts)。Copyright 2026 The Midgar Type Project Authors。字体及客户端中嵌入的对应副本适用 [SIL Open Font License 1.1](assets/midgar/OFL.txt)。这些字体只改变英文字母和数字的显示，简体中文等其他字符仍走系统后备字体。

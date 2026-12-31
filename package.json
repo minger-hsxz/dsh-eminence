@@ -1,7 +1,7 @@
 {
   "name": "dsh-eminence",
-  "version": "0.1.8",
-  "description": "DeepSeek Harness 的影实主题插件（《想要成为影之实力者！》 / 陰の実力者になりたくて！ / The Eminence in Shadow）。提供开机动画、明暗主题适配、个人房间作息、生日提醒、全年龄单人对话，以及明暗两套聊天背景。",
+  "version": "0.2.0",
+  "description": "DeepSeek Harness 的影实主题插件（《想要成为影之实力者！》 / 陰の実力者になりたくて！ / The Eminence in Shadow）。提供开机动画、明暗主题适配、个人房间作息、生日提醒、全年龄单人对话、影实文字显示，以及明暗两套聊天背景。",
   "type": "module",
   "main": "index.js",
   "icon": "./assets/icon.svg",
@@ -30,7 +30,7 @@
   ],
   "engines": {
     "node": ">=20",
-    "dsh": ">=0.3.0-rc.1 <0.4.0"
+    "dsh": ">=0.3.0-rc.1 <0.4.1-0"
   },
   "exports": {
     ".": "./index.js",
@@ -48,6 +48,10 @@
     "client.js",
     "locale",
     "assets/icon.svg",
+    "assets/midgar/MidgarAncientI-Regular.woff2",
+    "assets/midgar/MidgarAncientII-Regular.woff2",
+    "assets/midgar/MidgarModern-Regular.woff2",
+    "assets/midgar/OFL.txt",
     "assets/bg-light-v3.webp",
     "assets/bg-dark-v3.webp",
     "assets/whale-slime.webp",
@@ -78,7 +82,8 @@
     },
     "compatibility": {
       "dshReleases": {
-        "0.3.0-rc.4": "compatible"
+        "0.3.0-rc.4": "compatible",
+        "0.4.0-rc.2": "compatible"
       }
     }
   }

@@ -30,10 +30,10 @@ assert.doesNotMatch(await tool.execute({view:'now'}),/伽马|伊普西龙|暂无
 assert.match(await tool.execute({view:'birthdays'}),/1\/10 暗影/);
 const pkg=JSON.parse(read('package.json'));
 assert.equal(pkg.name,'dsh-eminence');
-assert.equal(pkg.version,'0.1.8');
+assert.equal(pkg.version,'0.2.0');
 assert.equal(read('VERSION').trim(),pkg.version);
-assert.match(read('README.md'),/\[0\.1\.8\]\(VERSION\)/);
-assert.match(read('CHANGELOG.md'),/## \[0\.1\.8\]/);
+assert.match(read('README.md'),/\[0\.2\.0\]\(VERSION\)/);
+assert.match(read('CHANGELOG.md'),/## \[0\.2\.0\]/);
 assert.match(read('client.js'),/欢迎来到暗影庭院/);
 assert.match(read('client.js'),/ces-slider-root/);
 assert.match(read('client.js'),/庭院经费/);
@@ -56,7 +56,7 @@ for(const file of pkg.files.filter(f=>!f.includes('*')&&!['locale'].includes(f))
 assert.equal(JSON.parse(read('locale/zh.json')).meta.title,'《想要成为影之实力者》主题插件');
 assert.equal(JSON.parse(read('locale/en.json')).meta.title,'The Eminence in Shadow theme plugin');
 const cards=JSON.parse(read('cards.json'));
-assert.equal(cards.length,18);
+assert.equal(cards.length,21);
 assert(read('client.js').includes(JSON.stringify({...d,names:cards.slice(1).map(c=>c.name)})));
 const at=h=>Date.UTC(2026,11,19,h-8,5);
 const pool=scene(d,'泽塔',{},at(9));
@@ -114,7 +114,7 @@ for(const card of cards.slice(1)){
   await reply(ctx,agent,{name:card.name,text:'你好',manual:'喝茶'},null,at(12));
   assert(request.system.includes(card.prompt));
 }
-const supportedForms='希德·卡盖诺 阿尔法 贝塔 伽马 德尔塔 伊普西龙 泽塔 伊塔 克莱尔 阿蕾克西娅 萝兹 雪姬'.split(' ');
+const supportedForms='希德·卡盖诺 阿尔法 贝塔 伽马 德尔塔 伊普西龙 泽塔 伊塔 克莱尔 阿蕾克西娅 萝兹 雪姬 大肥鱼 GPT娘 Claude娘'.split(' ');
 for(const {name} of cards.slice(1)){
   for(const lang of ['zh','en','ja']){
     await reply(ctx,agent,{name,text:'你好',manual:'喝茶',demonized:true,lang},null,at(12));
@@ -143,7 +143,8 @@ import {continueInDSH} from './core.js';
 const registered=new Map();
 let stored,opened,attached,disposed,refreshed;
 apply({systemPrompt,commands:{register:c=>registered.set(c.name,c)},tools:{register(){}},
-  workspaceRegistry:{get:id=>id==='here'?{path:'project',attachSession:async id=>{assert.ok(disposed);attached=id}}:null},
+  workspaceRegistry:{environments:{mainDirectory(id){assert.equal(id,'env');return 'project'}},
+    get:id=>id==='legacy'?{path:'old-project',attachSession:async()=>{}}:id==='here'?{defaultEnvironmentId:'env',attachSession:async id=>{assert.ok(disposed);attached=id}}:null},
   sessionData:{create:async(header,{seed})=>stored={header,seed}},
   agents:{createFromData:async data=>{assert.equal(data,stored);return {dispose(){disposed=true}}}}});
 const ui={selection:{getSnapshot:()=>({sessionId:'current'})},
@@ -157,6 +158,12 @@ const bridge={get:()=>ui,remote:{commands:{async execute(id,line){
 }}}};
 const transcript=Array.from({length:15},(_,i)=>['问题 '+i,'回答 '+i+'\n第二行']);
 const importInput={sourceId:'original',name,history:transcript};
+const importTo=workspaceId=>registered.get('shadow-import-history').handler({rawInput:JSON.stringify({...importInput,workspaceId})});
+assert.equal((await importTo('missing')).kind,'error');
+assert.equal(stored,undefined);
+assert.equal((await importTo('legacy')).kind,'success');
+assert.equal(stored.header.cwd,'old-project');
+disposed=false;
 await continueInDSH(bridge,importInput);
 assert.equal(opened,stored.header.id);assert.equal(attached,opened);
 assert.equal(stored.header.cwd,'project');
@@ -201,7 +208,7 @@ opened=null;await assert.rejects(continueInDSH(bridge,{...importInput,history:[]
 ui.selection.getSnapshot=()=>({});
 await assert.rejects(continueInDSH(bridge,importInput),/工作区/);
 console.log('PASS: 15 completed native turns, full transcript, persona, workspace, no generation');
-console.log('PASS: 17 cards, sleep gate, tired expiry, activity override, history, simulated model');
+console.log('PASS: 20 cards, sleep gate, tired expiry, activity override, history, simulated model');
 console.log('PASS: calendar, 192 slots, leap day, midnight, host tool, package');
 {
   const calls=[];
@@ -1111,8 +1118,8 @@ function chatWindow(initial,name='测试角色'){
   window.__ModuleLoader__={load:({factory})=>{api=factory(()=>({}));}};
   new Function('window','localStorage',read('client.js').replace('  return {inject:',
     '  return {zh,en,ja,dicts,themeText,fishLines,shortLines,lines,fishPool,nameText,activityText,detailText,errorText,'+
-    'tr,theme,nameOf,roleName,roleKey,birthdayOf,activityOf,detailOf,daysLeft,errorOf,installLang,syncLang,langKey,watchLang,lineSize,lang:()=>lang}; return {inject:'))(
-    window,{getItem:k=>store.get(k)??null});
+    'tr,theme,nameOf,roleName,roleKey,birthdayOf,activityOf,detailOf,daysLeft,errorOf,installLang,syncLang,langKey,watchLang,lineSize,choose:id=>selectScript(id),lang:()=>lang}; return {inject:'))(
+    window,{getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v)});
   assert.deepEqual(Object.keys(api.ja).sort(),Object.keys(api.zh).sort());
   for(const code of ['en','ja']){
     assert.deepEqual(Object.keys(api.themeText[code]),Object.keys(api.themeText.zh));
@@ -1153,6 +1160,59 @@ function chatWindow(initial,name='测试角色'){
   store.set(api.langKey,'ja');api.syncLang();assert.equal(api.lang(),'ja');
   stop();assert(!notify);assert.equal(api.lang(),'zh');
   assert.deepEqual(seen,['ja','en','en','zh','ja']);
+  const scriptLocales=new Map();
+  let allow=false,asked=0;
+  window.confirm=()=>{asked++;return allow;};
+  active='zh';
+  const host={
+    getLocale:()=>({active}),
+    subscribe(fn){notify=fn;return ()=>{notify=null;};},
+    setLocale(id){active=id;notify();},
+    addLanguage(spec){scriptLocales.set(spec.id,spec.fallback);return ()=>scriptLocales.delete(spec.id);}
+  };
+  const cleanup=api.installLang(host,()=>api.zh.calendar);
+  assert.deepEqual([...scriptLocales.values()],['en','en','en']);
+  host.setLocale('en-x-midgar');
+  await Promise.resolve();
+  assert.equal(active,'zh');
+  assert.equal(api.lang(),'ja');
+  allow=true;
+  for(const id of scriptLocales.keys()){
+    api.choose(id);
+    assert.equal(active,id);
+    assert.equal(api.lang(),'en');
+    assert.equal(api.tr('title'),api.en.title);
+  }
+  assert.equal(asked,4);
+  allow=false;
+  host.setLocale('en-x-midgar');
+  await Promise.resolve();
+  assert.equal(active,'en-x-ancient2');
+  api.choose('en');
+  assert.equal(active,'en');
+  assert.equal(store.get(api.langKey),'en');
+  cleanup();
+  assert.equal(scriptLocales.size,0);
+  active='en-x-midgar';
+  const before=asked;
+  const stopScript=api.installLang(host,()=>api.en.calendar);
+  assert.equal(asked,before);
+  api.choose('auto');
+  assert.equal(active,'en');
+  host.setLocale('zh-CN');
+  assert.equal(api.lang(),'zh');
+  stopScript();
+  store.delete(api.langKey+'.script-exit-fixed');
+  store.set(api.langKey,'en');
+  const stopLegacy=api.installLang(host,()=>api.zh.calendar);
+  assert.equal(api.lang(),'zh');
+  api.choose('en');
+  stopLegacy();
+  const stopExplicit=api.installLang(host,()=>api.zh.calendar);
+  assert.equal(api.lang(),'en');
+  stopExplicit();
+  console.log('PASS: Midgar language registration, confirmation, cancellation and English recovery');
+
 
   assert(scene(d,'雪莉',{manual:'Sleeping'},at(2)).ask);
   assert(scene(d,'雪莉',{manual:'昼寝'},at(2)).ask);

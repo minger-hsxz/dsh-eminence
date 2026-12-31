@@ -13,6 +13,9 @@ const css={
   resonance:silk+read('src/resonance.css'),
   silk,classic:read('src/classic-slider.css'),fish:whaleSkin
 };
+const midgar=read('src/midgar.js').replace('/* MIDGAR FONTS */',()=>JSON.stringify(Object.fromEntries(
+  [['midgar','Modern'],['ancient1','AncientI'],['ancient2','AncientII']].map(([code,name])=>
+    ['en-x-'+code,readFileSync(new URL('assets/midgar/Midgar'+name+'-Regular.woff2',import.meta.url)).toString('base64')]))));
 const panel=read('src/panel.js')
   .replace('/* APPEARANCE */',()=>read('src/appearance.js'))
   .replace('/* SLIDER SILK */',()=>read('src/slider-silk.js'))
@@ -20,7 +23,7 @@ const panel=read('src/panel.js')
   .replace('/* CIRCUIT FLOW */',()=>read('src/circuit-flow.js'))
   .replace('/* RESONANCE */',()=>read('src/resonance.js'))
   .replace('/* MIGRATION */',()=>read('src/migration.js'))
-  .replace('/* I18N */',()=>read('src/i18n.js'))
+  .replace('/* I18N */',()=>midgar+'\n'+read('src/i18n.js'))
   .replace('/* INTRO */',()=>read('src/intro.js'))
   .replace('/* BLOOD MOON */',()=>read('src/blood-moon.js'))
   .replace('/* WALLPAPER */',()=>JSON.stringify(css))
