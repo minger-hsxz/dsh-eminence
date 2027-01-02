@@ -574,6 +574,15 @@ window.__ModuleLoader__.load({id:'dsh-eminence',factory(require){
   Object.assign(zh,{settings:'设置',intro:'启动时播放魔力回路',effects:'背景特效',homeWhale:'显示 DSH 首页像素鲸鱼',moonHint:'关闭后，点击深色首页空白处可触发红月。'});
   Object.assign(en,{settings:'Settings',intro:'Play magic circuits on startup',effects:'Background effects',homeWhale:'Show the DSH home pixel whale',moonHint:'When off, click empty space on the dark home screen to show the red moon.'});
   /* I18N */
+    function classicWhale(src){
+      if(!src)return false;
+      try{
+        const {pathname,searchParams}=new URL(src,document.baseURI);
+        // In 0.5.2 the default image belongs to the winter outfit.
+        return searchParams.get('id')==='whale_classic'&&
+          (pathname.endsWith('/dsh-whale/role-image.png')||pathname.endsWith('/dsh-whale/role-expr.png'));
+      }catch{return false;}
+    }
     function installFish(){
       const widget='.dshwv-root';
       // Match stock phrases from both legacy bubbles and the modular random renderer.
@@ -657,7 +666,11 @@ window.__ModuleLoader__.load({id:'dsh-eminence',factory(require){
       function updateTitle(){
         const active=new Set();
         for(const root of document.querySelectorAll(widget)){
-          if(!root.querySelector('img.dshwv-img:is([src="/dsh-whale/image.png"],[src^="/dsh-whale/image.png?"])'))continue;
+          // Only the primary image identifies the role. The fading copy may still show the previous role.
+          const img=root.querySelector('.dshwv-body > img.dshwv-img:not(.dshwv-img-xfade)');
+          const enabled=classicWhale(img?.getAttribute('src'));
+          root.toggleAttribute('data-eminence-classic',enabled);
+          if(!enabled)continue;
           for(const el of root.querySelectorAll('.dshwv-text :is(.dshwv-label,.dshwv-amount,.dshwv-trow,.dshwv-trowtx)')){
             const node=el.firstChild;
             if(el.childNodes.length!==1||node.nodeType!==3)continue;
@@ -714,7 +727,11 @@ window.__ModuleLoader__.load({id:'dsh-eminence',factory(require){
           }else if(!draws.has(node)&&node.data===before)node.data=funds;
         }
       });
-      return ()=>{unwatch();observer.disconnect();for(const [node,title] of original)restore(node,title);};
+      return ()=>{
+        unwatch();observer.disconnect();
+        for(const root of document.querySelectorAll(widget))root.removeAttribute('data-eminence-classic');
+        for(const [node,title] of original)restore(node,title);
+      };
     }
     /* EFFORT LEVELS */
     function installClassicPower(track){

@@ -61,11 +61,13 @@ export function switchChat(p,index=-1){
 }
 export async function continueInDSH(ctx,input){
   const ui=ctx.get('uiWorkspace');
-  if(!ui)throw Error('DSH 会话导航不可用');
+  if(typeof ui?.openSession!=='function')throw Error('DSH 会话导航不可用');
   const {commands}=ctx.remote;
-  const current=ui.selection?.getSnapshot()?.sessionId;
-  const items=ui.workspaces?.list.getSnapshot().items||[];
-  const workspace=items.find(w=>w.sessionIds.includes(current))||(items.length===1?items[0]:null);
+  const selection=ui.selection?.getSnapshot?.();
+  const items=ui.workspaces?.list?.getSnapshot?.()?.items||[];
+  const workspace=(selection?.sessionId&&items.find(w=>w.sessionIds?.includes(selection.sessionId)))||
+    (selection?.workspaceId&&items.find(w=>w.workspaceId===selection.workspaceId))||
+    (items.length===1&&!selection?.workspaceId?items[0]:null);
   if(!workspace?.workspaceId)throw Error('请先在目标工作区打开一个 DSH 会话，再续聊。');
   const {sourceId,...payload}=input;
   if(!sourceId)throw Error('找不到原角色会话');
@@ -73,8 +75,9 @@ export async function continueInDSH(ctx,input){
   const result=loaded.ok&&loaded.value?.result;
   if(result?.kind!=='success'||!result.text)throw Error(result?.text||'历史导入失败，请重启 DSH 后重试');
   const sessionId=result.text;
-  await ui.sessions.refresh().catch(()=>{});
-  ui.openSession(sessionId);
+  // Some hosts update the list automatically or refresh synchronously.
+  try{await ui.sessions?.refresh?.();}catch{/* The session is already attached. */}
+  await ui.openSession(sessionId);
   return sessionId;
 }
 export async function sendIsolated(remote,sessionId,payload,remember){

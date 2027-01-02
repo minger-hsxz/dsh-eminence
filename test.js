@@ -6,6 +6,12 @@ import {join} from 'node:path';
 import {apply,reply} from './index.js';
 import {room,valid,scene,sendIsolated,searchLore} from './core.js';
 const read=f=>readFileSync(new URL(f,import.meta.url),'utf8');
+{
+  const panel=read('src/panel.js');
+  const match=Function('document',panel.slice(panel.indexOf('function classicWhale('),panel.indexOf('function installFish('))+'return classicWhale')({baseURI:'https://localhost/app/'});
+  for(const src of ['/dsh-whale/role-image.png?id=whale_classic','https://localhost/app/dsh-whale/role-image.png?id=whale_classic&v=2','dsh-whale/role-expr.png?key=bubble&id=whale_classic&animated=1'])assert(match(src));
+  for(const src of [null,'/dsh-whale/image.png','https://localhost/app/dsh-whale/image.png?v=2','/dsh-whale/role-expr.png?id=default&key=bubble','/dsh-whale/role-image.png?id=a','/dsh-whale/role-expr.png?id=default2','/other/image.png?url=/dsh-whale/image.png'])assert(!match(src));
+}
 const d=JSON.parse(read('data.json'));
 assert.equal(d.birthdays.length,39);
 assert(d.birthdays.every(valid));
@@ -30,10 +36,10 @@ assert.doesNotMatch(await tool.execute({view:'now'}),/伽马|伊普西龙|暂无
 assert.match(await tool.execute({view:'birthdays'}),/1\/10 暗影/);
 const pkg=JSON.parse(read('package.json'));
 assert.equal(pkg.name,'dsh-eminence');
-assert.equal(pkg.version,'0.2.0');
+assert.equal(pkg.version,'0.2.1');
 assert.equal(read('VERSION').trim(),pkg.version);
-assert.match(read('README.md'),/\[0\.2\.0\]\(VERSION\)/);
-assert.match(read('CHANGELOG.md'),/## \[0\.2\.0\]/);
+assert.match(read('README.md'),/\[0\.2\.1\]\(VERSION\)/);
+assert.match(read('CHANGELOG.md'),/## \[0\.2\.1\]/);
 assert.match(read('client.js'),/欢迎来到暗影庭院/);
 assert.match(read('client.js'),/ces-slider-root/);
 assert.match(read('client.js'),/庭院经费/);
@@ -205,6 +211,18 @@ assert(stored.seed[2].data.message.content[0].text.includes(profile.special));
 console.log('PASS: manual birthday, reset, activity, sleep and native import');
 console.log('PASS: birthday boundaries, aliases, sleep, custom prompts, native import');
 opened=null;await assert.rejects(continueInDSH(bridge,{...importInput,history:[]}));assert.equal(opened,null);
+ui.selection.getSnapshot=()=>({workspaceId:'legacy'});
+ui.workspaces.list.getSnapshot=()=>({items:[{workspaceId:'here'},{workspaceId:'legacy'}]});
+for(const sessions of [undefined,{refresh(){}},{refresh(){throw Error('offline')}}]){
+  ui.sessions=sessions;
+  opened=null;
+  await continueInDSH(bridge,importInput);
+  assert.equal(stored.header.cwd,'old-project');
+  assert.equal(opened,stored.header.id);
+}
+const lastImport=stored;
+await assert.rejects(continueInDSH({...bridge,get:()=>({...ui,openSession:null})},importInput),/导航/);
+assert.equal(stored,lastImport);
 ui.selection.getSnapshot=()=>({});
 await assert.rejects(continueInDSH(bridge,importInput),/工作区/);
 console.log('PASS: 15 completed native turns, full transcript, persona, workspace, no generation');

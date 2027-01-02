@@ -65,8 +65,10 @@ function character({name,profile={name,prompt:'',special:''},dates=[],manual,wak
 function resolveWorkspace(registry,id){
   const workspace=registry.get(id);
   if(!workspace)throw Object.assign(Error(),{code:'WORKSPACE_NOT_FOUND'});
-  const cwd=workspace.defaultEnvironmentId!=null && registry.environments?.mainDirectory
-    ?registry.environments.mainDirectory(workspace.defaultEnvironmentId):workspace.path;
+  // Prefer the 0.4 environment API, with 0.3 path support for mixed installations.
+  const directory=workspace.defaultEnvironmentId!=null && typeof registry.environments?.mainDirectory==='function'
+    ?registry.environments.mainDirectory(workspace.defaultEnvironmentId):undefined;
+  const cwd=directory??workspace.path;
   if(typeof cwd!=='string'||!cwd.trim())throw Object.assign(Error(),{code:'WORKSPACE_PATH_MISSING'});
   return {workspace,cwd};
 }
