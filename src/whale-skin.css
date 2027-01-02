@@ -1,25 +1,49 @@
-/* dsh-whale-widget 0.5.2. Keep the widget's own img, events and role URL. */
-body .dshwv-root[data-eminence-classic] .dshwv-body > img.dshwv-img {
+/* dsh-whale-widget 0.4.x / 0.5.x. Keep the widget's own img, events and role URL. */
+body .dshwv-root[data-eminence-outfit="legacy"] .dshwv-body > img.dshwv-img {
+  content:url(data:image/webp;base64,@legacy-slime);
+}
+body:is([data-ds-dark-theme]:not([data-eminence-fish="slime"]),[data-eminence-fish="demon"]) .dshwv-root[data-eminence-outfit="legacy"] .dshwv-body > img.dshwv-img {
+  content:url(data:image/webp;base64,@legacy-demon);
+}
+body .dshwv-root[data-eminence-outfit="classic"] .dshwv-body > img.dshwv-img {
   content:url(data:image/webp;base64,@slime);
 }
-body:is([data-ds-dark-theme]:not([data-eminence-fish="slime"]),[data-eminence-fish="demon"]) .dshwv-root[data-eminence-classic] .dshwv-body > img.dshwv-img {
+body:is([data-ds-dark-theme]:not([data-eminence-fish="slime"]),[data-eminence-fish="demon"]) .dshwv-root[data-eminence-outfit="classic"] .dshwv-body > img.dshwv-img {
   content:url(data:image/webp;base64,@demon);
 }
-body:has(.dshwv-root[data-eminence-classic]) {
+body .dshwv-root[data-eminence-outfit="classic"] .dshwv-body > img.dshwv-img[data-eminence-speaking] {
+  content:url(data:image/webp;base64,@slime-bubble);
+}
+body:is([data-ds-dark-theme]:not([data-eminence-fish="slime"]),[data-eminence-fish="demon"]) .dshwv-root[data-eminence-outfit="classic"] .dshwv-body > img.dshwv-img[data-eminence-speaking] {
+  content:url(data:image/webp;base64,@demon-bubble);
+}
+body .dshwv-root[data-eminence-outfit="winter"] .dshwv-body > img.dshwv-img {
+  content:url(data:image/webp;base64,@winter-slime);
+}
+body:is([data-ds-dark-theme]:not([data-eminence-fish="slime"]),[data-eminence-fish="demon"]) .dshwv-root[data-eminence-outfit="winter"] .dshwv-body > img.dshwv-img {
+  content:url(data:image/webp;base64,@winter-demon);
+}
+body .dshwv-root[data-eminence-outfit="winter"] .dshwv-body > img.dshwv-img[data-eminence-speaking] {
+  content:url(data:image/webp;base64,@winter-slime-bubble);
+}
+body:is([data-ds-dark-theme]:not([data-eminence-fish="slime"]),[data-eminence-fish="demon"]) .dshwv-root[data-eminence-outfit="winter"] .dshwv-body > img.dshwv-img[data-eminence-speaking] {
+  content:url(data:image/webp;base64,@winter-demon-bubble);
+}
+body:has(.dshwv-root[data-eminence-outfit]) {
   --fish-paper:#f8fbff;
   --fish-ink:#274485;
   --fish-line:#527ac5;
   --fish-soft:#e5eeff;
   --fish-action:#385cac;
 }
-body:is([data-ds-dark-theme]:not([data-eminence-fish="slime"]),[data-eminence-fish="demon"]):has(.dshwv-root[data-eminence-classic]) {
+body:is([data-ds-dark-theme]:not([data-eminence-fish="slime"]),[data-eminence-fish="demon"]):has(.dshwv-root[data-eminence-outfit]) {
   --fish-paper:#30202c;
   --fish-ink:#ffdae2;
   --fish-line:#d56381;
   --fish-soft:#50273b;
   --fish-action:#ac3052;
 }
-body:has(.dshwv-root[data-eminence-classic]) {
+body:has(.dshwv-root[data-eminence-outfit]) {
   & .dshwv-pop :is(.dshwv-bshape,.dshwv-b1,.dshwv-b2)[fill="#ffffff" i][stroke="#203170" i] {
     fill:var(--fish-paper);stroke:var(--fish-line);
   }

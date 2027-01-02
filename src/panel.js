@@ -362,7 +362,9 @@ window.__ModuleLoader__.load({id:'dsh-eminence',factory(require){
         button('恢复原句',()=>{edit({...drafts,[source]:source});shine(null);})));
   }
 
-  function DebugPage({close}){
+  /* DIAGNOSTICS */
+  function DebugPage({close,ctx}){
+    const [page,switchPage]=useState('接口测试');
     const dialog=useRef(null);
     const [history,record]=useState([]),[text,type]=useState(''),[name,choose]=useState(data.names[0]);
     const [fail,toggle]=useState(false),[pending,wait]=useState(false),[error,warn]=useState('');
@@ -387,11 +389,15 @@ window.__ModuleLoader__.load({id:'dsh-eminence',factory(require){
     const action=(label,onClick,props)=>h('button',{type:'button',onClick,...props},label);
     return h('dialog',{ref:dialog,className:'shadow-room-v1',style:{width:'min(740px,calc(100vw - 28px))',inset:0,margin:'auto',maxHeight:'94dvh'},'aria-label':'开发者调试页面',
       onClose:close,onKeyDown:e=>e.stopPropagation()},
-      h('header',null,h('div',{className:'sr-row'},h('strong',null,'这是开发者调试页面'),
+      h('header',null,h('div',{className:'sr-row'},h('strong',null,'开发者调试'),
         action('关闭',()=>dialog.current.close()))),
-      h('article',null,h('small',null,'仅本地模拟，不调用模型。关闭后清空测试记录。')),
-      h(BubbleLab),
-      h('article',null,h('strong',null,'对话测试'),
+      h('section',null,
+      h('div',{className:'sr-row'},...['接口测试','对话测试','余额气泡'].map(label=>
+        action(label,()=>switchPage(label),{key:label,'aria-pressed':page===label}))),
+      h('p',null,h('small',null,'不调用真实模型，不写入会话。关闭后清空测试记录。')),
+      h('div',{hidden:page!=='接口测试'},h(InterfaceLab,{ctx})),
+      h('div',{hidden:page!=='余额气泡'},h(BubbleLab)),
+      h('article',{hidden:page!=='对话测试'},h('strong',null,'对话测试'),
         h('div',{className:'sr-row'},h('select',{'aria-label':'测试角色',value:name,disabled:pending,
           onChange:e=>{choose(e.target.value);clear();}},...data.names.map(n=>h('option',{key:n},n))),
           h('label',null,h('input',{type:'checkbox',checked:fail,disabled:pending,onChange:e=>toggle(e.target.checked)}),'模拟失败'),
@@ -402,7 +408,7 @@ window.__ModuleLoader__.load({id:'dsh-eminence',factory(require){
         error&&h('em',{role:'alert'},error),
         h('form',{className:'sr-row',onSubmit:send},
           h('input',{value:text,maxLength:2000,style:{flex:1},disabled:pending,placeholder:'输入测试消息',onChange:e=>type(e.target.value)}),
-          h('button',{type:'submit',disabled:pending||!text.trim()},pending?'发送中…':'发送'))));
+          h('button',{type:'submit',disabled:pending||!text.trim()},pending?'发送中…':'发送')))));
   }
 
   /* APPEARANCE */
@@ -531,7 +537,7 @@ window.__ModuleLoader__.load({id:'dsh-eminence',factory(require){
         if(e.ctrlKey&&e.altKey){setDebug(true);return;}
         tick(Date.now());dialog.current.showModal();
       },{...moonProps,lang:uiLang,className:'shadow-toggle-v1',title:reminder||t('hint'),'aria-label':t('title')+' '+(reminder||t('hint')),'aria-haspopup':'dialog','aria-live':'polite'}),
-      debug&&h(DebugPage,{close:()=>setDebug(false)}),
+      debug&&h(DebugPage,{ctx,close:()=>setDebug(false)}),
       h('dialog',{ref:dialog,lang:uiLang,className:'shadow-room-v1','aria-label':t('title'),onKeyDown:e=>e.stopPropagation(),onClick:e=>{if(e.target!==dialog.current)return;const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close();}},
         h('header',null,row('header',h('strong',{style:{display:'inline-flex',alignItems:'center',gap:6}},moonMark(18),t('title')),h('small',null,t('clock')+' '+s.time),btn('×',()=>dialog.current.close(),{'aria-label':t('close')})),
         row('tabs',...['calendar','now','lore','settings'].map(k=>btn(t(k),()=>show(k),{key:k,'aria-pressed':tab===k})),btn(t('chat')+' ↗',launch,{style:{flex:'1 0 auto',whiteSpace:'nowrap'}})),
@@ -574,17 +580,33 @@ window.__ModuleLoader__.load({id:'dsh-eminence',factory(require){
   Object.assign(zh,{settings:'设置',intro:'启动时播放魔力回路',effects:'背景特效',homeWhale:'显示 DSH 首页像素鲸鱼',moonHint:'关闭后，点击深色首页空白处可触发红月。'});
   Object.assign(en,{settings:'Settings',intro:'Play magic circuits on startup',effects:'Background effects',homeWhale:'Show the DSH home pixel whale',moonHint:'When off, click empty space on the dark home screen to show the red moon.'});
   /* I18N */
-    function classicWhale(src){
+    function whaleLayout(label,roleLabel){
+      const version=/^v?(\d+)\.(\d+)\.(\d+)(?:[-+][\w.+-]+)?$/i.exec(label?.trim()||'');
+      if(version)return Number(version[1])>0||Number(version[2])>=5?'modern':'legacy';
+      // The menu may mount before its version arrives. Only infer from a known role.
+      if(/冬装/.test(roleLabel))return 'modern';
+      return null;
+    }
+    function whaleFrame(src,layout){
       if(!src)return false;
       try{
         const {pathname,searchParams}=new URL(src,document.baseURI);
-        // In 0.5.2 the default image belongs to the winter outfit.
-        return searchParams.get('id')==='whale_classic'&&
-          (pathname.endsWith('/dsh-whale/role-image.png')||pathname.endsWith('/dsh-whale/role-expr.png'));
+        // The same default URL changed from the single static role to winter in 0.5.0.
+        if(pathname.endsWith('/dsh-whale/image.png')){
+          if(!layout)return false;
+          return {outfit:layout==='modern'?'winter':'legacy',speaking:false};
+        }
+        if(layout==='legacy')return false;
+        const id=searchParams.get('id');
+        const outfit=id==='default'?'winter':id==='whale_classic'?'classic':null;
+        const expression=pathname.endsWith('/dsh-whale/role-expr.png');
+        if(!outfit||(!expression&&!pathname.endsWith('/dsh-whale/role-image.png')))return false;
+        return {outfit,speaking:expression&&searchParams.get('key')==='bubble'};
       }catch{return false;}
     }
     function installFish(){
-      const widget='.dshwv-root';
+      const widget='.dshwv-root',version='.dshwv-ver',roleLabel='.dshwv-menu .dshwv-rolebtn .dshwv-btnlabel';
+      const watched=[widget,version,roleLabel].join(',');
       // Match stock phrases from both legacy bubbles and the modular random renderer.
       let firstDraw=true;
       const stock=new Set([
@@ -666,11 +688,17 @@ window.__ModuleLoader__.load({id:'dsh-eminence',factory(require){
       function updateTitle(){
         const active=new Set();
         for(const root of document.querySelectorAll(widget)){
+          const layout=whaleLayout(document.querySelector(version)?.textContent,document.querySelector(roleLabel)?.textContent);
           // Only the primary image identifies the role. The fading copy may still show the previous role.
           const img=root.querySelector('.dshwv-body > img.dshwv-img:not(.dshwv-img-xfade)');
-          const enabled=classicWhale(img?.getAttribute('src'));
-          root.toggleAttribute('data-eminence-classic',enabled);
-          if(!enabled)continue;
+          const frame=whaleFrame(img?.getAttribute('src'),layout);
+          if(frame)root.setAttribute('data-eminence-outfit',frame.outfit);
+          else root.removeAttribute('data-eminence-outfit');
+          // During a crossfade each layer carries its own expression URL.
+          for(const layer of root.querySelectorAll('.dshwv-body > img.dshwv-img')){
+            layer.toggleAttribute('data-eminence-speaking',!!frame&&!!whaleFrame(layer.getAttribute('src'),layout).speaking);
+          }
+          if(!frame)continue;
           for(const el of root.querySelectorAll('.dshwv-text :is(.dshwv-label,.dshwv-amount,.dshwv-trow,.dshwv-trowtx)')){
             const node=el.firstChild;
             if(el.childNodes.length!==1||node.nodeType!==3)continue;
@@ -706,8 +734,8 @@ window.__ModuleLoader__.load({id:'dsh-eminence',factory(require){
       const observer=new MutationObserver(records=>{
         for(const r of records){
           const el=r.target.nodeType===1?r.target:r.target.parentElement;
-          if(el?.closest(widget)||[...r.addedNodes,...r.removedNodes].some(n=>
-            n.nodeType===1&&(n.matches(widget)||n.querySelector(widget)))){
+          if(el?.closest(watched)||[...r.addedNodes,...r.removedNodes].some(n=>
+            n.nodeType===1&&(n.matches(watched)||n.querySelector(watched)))){
             updateTitle();break;
           }
         }
@@ -729,7 +757,8 @@ window.__ModuleLoader__.load({id:'dsh-eminence',factory(require){
       });
       return ()=>{
         unwatch();observer.disconnect();
-        for(const root of document.querySelectorAll(widget))root.removeAttribute('data-eminence-classic');
+        for(const root of document.querySelectorAll(widget))root.removeAttribute('data-eminence-outfit');
+        for(const layer of document.querySelectorAll('[data-eminence-speaking]'))layer.removeAttribute('data-eminence-speaking');
         for(const [node,title] of original)restore(node,title);
       };
     }

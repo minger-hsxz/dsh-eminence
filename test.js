@@ -8,9 +8,38 @@ import {room,valid,scene,sendIsolated,searchLore} from './core.js';
 const read=f=>readFileSync(new URL(f,import.meta.url),'utf8');
 {
   const panel=read('src/panel.js');
-  const match=Function('document',panel.slice(panel.indexOf('function classicWhale('),panel.indexOf('function installFish('))+'return classicWhale')({baseURI:'https://localhost/app/'});
-  for(const src of ['/dsh-whale/role-image.png?id=whale_classic','https://localhost/app/dsh-whale/role-image.png?id=whale_classic&v=2','dsh-whale/role-expr.png?key=bubble&id=whale_classic&animated=1'])assert(match(src));
-  for(const src of [null,'/dsh-whale/image.png','https://localhost/app/dsh-whale/image.png?v=2','/dsh-whale/role-expr.png?id=default&key=bubble','/dsh-whale/role-image.png?id=a','/dsh-whale/role-expr.png?id=default2','/other/image.png?url=/dsh-whale/image.png'])assert(!match(src));
+  const {whaleFrame,whaleLayout}=Function('document',panel.slice(panel.indexOf('function whaleLayout('),panel.indexOf('function installFish('))+'return {whaleFrame,whaleLayout}')({baseURI:'https://localhost/app/'});
+  const match=src=>whaleFrame(src,'modern');
+  const base='/dsh-whale/image.png?v=2';
+  for(const label of ['v0.4.2','0.4.10','0.3.18-beta']){
+    const layout=whaleLayout(label,'小鲸鱼(冬装)');
+    assert.deepEqual(whaleFrame(base,layout),{outfit:'legacy',speaking:false});
+    assert(!whaleFrame('/dsh-whale/role-image.png?id=custom',layout));
+  }
+  for(const label of ['v0.5.0','0.5.0-beta','v0.5.2','0.10.0','1.0.0'])
+    assert.equal(whaleLayout(label,'小鲸鱼'),'modern');
+  assert.equal(whaleLayout('', '小鲸鱼(冬装)'),'modern');
+  assert.equal(whaleLayout(null,'小鲸鱼'),null);
+  assert(!whaleFrame('/dsh-whale/role-expr.png?id=default&key=bubble','legacy'));
+  assert(!whaleFrame(base,whaleLayout('unknown')));
+
+  for(const [outfit,id] of [['classic','whale_classic'],['winter','default']]){
+    const idle={outfit,speaking:false};
+    assert.deepEqual(match('/dsh-whale/role-image.png?id='+id),idle);
+    assert.deepEqual(match('/dsh-whale/role-expr.png?id='+id+'&key=typing'),idle);
+    assert.deepEqual(match('dsh-whale/role-expr.png?key=bubble&id='+id+'&animated=1'),{outfit,speaking:true});
+  }
+  for(const src of ['/dsh-whale/image.png','https://localhost/app/dsh-whale/image.png?v=2']){
+    assert.deepEqual(match(src),{outfit:'winter',speaking:false});
+  }
+  for(const prefix of ['','winter-','legacy-'])for(const frame of ['slime','demon','slime-bubble','demon-bubble']){
+    if(prefix==='legacy-'&&frame.endsWith('-bubble'))continue;
+    const role=prefix+frame;
+    const asset='assets/whale-'+role+'.webp';
+    assert(JSON.parse(read('package.json')).files.includes(asset));
+    assert(read('client.js').includes(readFileSync(new URL(asset,import.meta.url)).toString('base64')));
+  }
+  for(const src of [null,'/dsh-whale/role-image.png?id=a','/dsh-whale/role-expr.png?id=default2','/other/image.png?url=/dsh-whale/image.png'])assert(!match(src));
 }
 const d=JSON.parse(read('data.json'));
 assert.equal(d.birthdays.length,39);
@@ -36,10 +65,10 @@ assert.doesNotMatch(await tool.execute({view:'now'}),/伽马|伊普西龙|暂无
 assert.match(await tool.execute({view:'birthdays'}),/1\/10 暗影/);
 const pkg=JSON.parse(read('package.json'));
 assert.equal(pkg.name,'dsh-eminence');
-assert.equal(pkg.version,'0.2.1');
+assert.equal(pkg.version,'0.2.2');
 assert.equal(read('VERSION').trim(),pkg.version);
-assert.match(read('README.md'),/\[0\.2\.1\]\(VERSION\)/);
-assert.match(read('CHANGELOG.md'),/## \[0\.2\.1\]/);
+assert.match(read('README.md'),/\[0\.2\.2\]\(VERSION\)/);
+assert.match(read('CHANGELOG.md'),/## \[0\.2\.2\]/);
 assert.match(read('client.js'),/欢迎来到暗影庭院/);
 assert.match(read('client.js'),/ces-slider-root/);
 assert.match(read('client.js'),/庭院经费/);
@@ -1247,4 +1276,34 @@ function chatWindow(initial,name='测试角色'){
   assert.equal(stored.seed.find(e=>e.type==='session/title').data.title,'陰実 · アルファ');
   assert(JSON.parse(read('locale/ja.json')).meta.title);
   console.log('PASS: English and Japanese coverage, host language, override and reply language');
+}
+
+{
+  const {mockRemote,chatPrefix}=await import('./core.js');
+  const diagnostics=read('src/diagnostics.js').trimStart();
+  assert(read('client.js').includes(diagnostics));
+  const {interfaceChecks,runInterfaceCheck}=new Function('mockRemote','chatPrefix','sendIsolated','searchLore','continueInDSH',
+    diagnostics+';return {interfaceChecks,runInterfaceCheck}')(mockRemote,chatPrefix,sendIsolated,searchLore,continueInDSH);
+  let writes=0;
+  const write=()=>{writes++;throw Error('unexpected host write');};
+  const ui={openSession:write,sessions:{refresh:write},selection:{getSnapshot:()=>({workspaceId:'demo'})},
+    workspaces:{list:{getSnapshot:()=>({items:[{workspaceId:'demo',sessionIds:[]}]})}}};
+  const remote={session:{create:write,selectModel:write,prompt:write},commands:{execute:write},
+    models:{catalog:async()=>({ok:true,value:{groups:[{id:'demo',models:[{id:'echo'}]}]}})}};
+  const checks=interfaceChecks({get:key=>key==='uiWorkspace'?ui:null,remote});
+  assert.equal(checks.length,13);
+  const results=await Promise.all(checks.map(runInterfaceCheck));
+  results.forEach((r,i)=>assert(r.ok,checks[i][1]+' '+r.detail));
+  assert.equal(writes,0);
+  remote.models.catalog=async()=>({ok:true,value:{groups:[{id:'demo',models:[{modelId:'echo'}]}]}});
+  delete remote.session.prompt;
+  ui.workspaces.list.getSnapshot=()=>({items:{}});
+  const check=name=>runInterfaceCheck(checks.find(c=>c[1]===name));
+  assert.match((await check('remote.models.catalog')).detail,/value\.groups\[0\]\.models\[0\]\.id/);
+  assert.match((await check('uiWorkspace.workspaces.list.getSnapshot')).detail,/items.*array.*object/);
+  assert.equal((await check('remote.session.prompt')).ok,false);
+  remote.models.catalog=async()=>({ok:false});
+  assert.equal((await check('remote.models.catalog')).ok,false);
+  assert.equal(writes,0);
+  console.log('PASS: 13 developer checks, host shape changes, no host writes');
 }
